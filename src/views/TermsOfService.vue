@@ -36,8 +36,8 @@
         <h2>Contact Us</h2>
         <p>If you have any questions about these terms or our service:</p>
         <div class="contact-info">
-          <p><strong>Email:</strong><a href="mailto:info@webeinthecity.com">
-          info@webeinthecity.com</a></p>
+          <p><strong>Email:</strong><a href="mailto:hello@webeinthecity.com">
+          hello@webeinthecity.com</a></p>
         </div>
       </section>
     </main>

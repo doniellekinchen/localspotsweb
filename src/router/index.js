@@ -50,7 +50,10 @@ const routes = [
   path: '/date-types/family-friendly',
   name: 'FamilyFunHub',
   component: () => import('../views/date-types/FamilyFunHub.vue'),
-}
+},
+
+  // 404 catch-all — keep last
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../views/NotFound.vue') }
 ]
 
 const router = createRouter({

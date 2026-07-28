@@ -19,16 +19,16 @@
 
           <div class="link-group">
             <h4>Support</h4>
-            <a href="mailto:hellow@webeinthecity.com">Contact Us</a>
-            <a href="/contact" target="_blank">Suggest a Place</a>
-            <a href="/contact" target="_blank">Give Feedback</a>
+            <a href="mailto:hello@webeinthecity.com">Contact Us</a>
+            <router-link to="/contact">Suggest a Place</router-link>
+            <router-link to="/contact">Give Feedback</router-link>
           </div>
 
           <div class="link-group">
             <h4>Company</h4>
-            <a href="/about" target="_blank">About</a>
-            <a href="/privacypolicy" target="_blank">Privacy Policy</a>
-            <a href="/termsofservice" target="_blank">Terms of Service</a>
+            <router-link to="/about">About</router-link>
+            <router-link to="/privacypolicy">Privacy Policy</router-link>
+            <router-link to="/termsofservice">Terms of Service</router-link>
           </div>
         </div>
 

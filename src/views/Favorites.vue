@@ -12,7 +12,7 @@
       </div>
       <div class="header-actions">
         <button class="btn ghost" @click="clearAll" v-if="listings.length">Clear all</button>
-        <button class="btn" @click="saveAsImage" :disabled="!listings.length">Save as image</button>
+        <button v-if="shareEnabled" class="btn" @click="saveAsImage" :disabled="!listings.length">Save as image</button>
       </div>
     </header>
 
@@ -62,6 +62,8 @@ export default {
       ids: [],
       listings: [],
       loading: true,
+      // Screenshot/share feature flag (default off). See AUDIT.md §5.
+      shareEnabled: import.meta.env.VITE_ENABLE_SHARE === 'true',
       placeholderImage: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg'
     };
   },
@@ -127,11 +129,13 @@ export default {
       localStorage.setItem('favorites', JSON.stringify([]));
     },
     async saveAsImage() {
+      if (!this.shareEnabled) return;
       const area = this.$refs.captureArea;
       if (!area) return;
 
       // Prefer Web Share if available after capture
-      const canvas = await window.html2canvas(area, {
+      const html2canvas = (await import('html2canvas')).default;
+      const canvas = await html2canvas(area, {
         backgroundColor: null,
         scale: window.devicePixelRatio < 2 ? 2 : 1
       });

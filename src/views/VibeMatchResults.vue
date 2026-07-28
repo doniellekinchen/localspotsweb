@@ -27,7 +27,7 @@
       <div class="map-col">
         <div id="map" class="mapbox fade-in" aria-label="Map showing matched places"></div>
 
-        <div class="share-row fade-in" role="group" aria-label="Save or share matches">
+        <div v-if="shareEnabled" class="share-row fade-in" role="group" aria-label="Save or share matches">
           <button
             class="share-btn"
             :disabled="!filteredResults.length || busy"
@@ -64,12 +64,12 @@
           </teleport>
         </div>
 
-        <p class="share-hint" v-if="!supportsWebShare && filteredResults.length">
+        <p class="share-hint" v-if="shareEnabled && !supportsWebShare && filteredResults.length">
           Tip: Your browser may not support native sharing. Use Download or Copy instead.
         </p>
 
         <!-- Hidden share card for html2canvas -->
-        <div ref="shareCard" class="share-card" aria-hidden="true">
+        <div v-if="shareEnabled" ref="shareCard" class="share-card" aria-hidden="true">
           <div class="sc-header">
             <div class="sc-title">We Be In The City</div>
             <div class="sc-sub">Your Matches ({{ filteredResults.length }})</div>
@@ -153,11 +153,13 @@ export default {
   data() {
     return {
       filteredResults: [],
-      placeholderImage: 'https://via.placeholder.com/600x320?text=WBITC',
+      placeholderImage: '/placeholder.svg',
       loading: true,
       map: null,
       mapMarkers: [],
       busy: false,
+      // Screenshot/share feature flag (default off). See AUDIT.md §5.
+      shareEnabled: import.meta.env.VITE_ENABLE_SHARE === 'true',
       windowOrigin: typeof window !== 'undefined' ? window.location.origin : '',
 
       // share menu
@@ -356,8 +358,25 @@ export default {
       }
 
       // 4) BUDGET
+      // Quiz offers single tiers ("$","$$","$$$") and ranges ("$-$$","$$-$$$").
+      // Expand any range selection into its component tiers before matching,
+      // so a range matches venues priced at either endpoint (or in between).
       if (Array.isArray(budgetArray) && budgetArray.length) {
-        working = working.filter((item) => budgetArray.includes(item.price || ''));
+        const TIERS = ['$', '$$', '$$$'];
+        const expandBudget = (sel) => {
+          const s = String(sel || '').trim();
+          if (s.includes('-')) {
+            const [lo, hi] = s.split('-').map((x) => x.trim());
+            const i = TIERS.indexOf(lo);
+            const j = TIERS.indexOf(hi);
+            if (i !== -1 && j !== -1) {
+              return TIERS.slice(Math.min(i, j), Math.max(i, j) + 1);
+            }
+          }
+          return [s];
+        };
+        const wanted = new Set(budgetArray.flatMap(expandBudget));
+        working = working.filter((item) => wanted.has(String(item.price || '').trim()));
       }
 
       // Map/UI enrich + sort (nearest first when we have distance)
@@ -455,7 +474,7 @@ export default {
 
   methods: {
     /* ======= Menu (teleported) ======= */
-    toggleMenu() { if (this.filteredResults.length) { this.menuOpen = !this.menuOpen; if (this.menuOpen) this.repositionMenu(); } },
+    toggleMenu() { if (!this.shareEnabled) return; if (this.filteredResults.length) { this.menuOpen = !this.menuOpen; if (this.menuOpen) this.repositionMenu(); } },
     closeMenu() { this.menuOpen = false; },
     repositionMenu() {
       if (!this.menuOpen) return;
@@ -474,6 +493,7 @@ export default {
 
     // --- Save/Share as PNG image ---
     async saveShareImage() {
+      if (!this.shareEnabled) return;
       if (!this.filteredResults.length) return;
       this.busy = true;
       try {

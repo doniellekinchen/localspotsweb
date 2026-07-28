@@ -3,7 +3,7 @@
     <!-- HERO -->
     <div class="hero" :style="{ backgroundImage: `url(${listing.photos?.[0] || placeholderImage})` }">
       <!-- Floating Save/Share (replaces favorite) -->
-      <div class="floating-actions">
+      <div v-if="shareEnabled" class="floating-actions">
         <button
           ref="heroSaveBtn"
           class="floating-share"
@@ -194,7 +194,7 @@
     </div>
 
     <!-- Hidden share card to render PNG (single listing) -->
-    <div ref="shareCard" class="share-card" aria-hidden="true">
+    <div v-if="shareEnabled" ref="shareCard" class="share-card" aria-hidden="true">
       <div
         class="sc-hero"
         :style="{ backgroundImage: `url(${listing.photos?.[0] || placeholderImage})` }"
@@ -245,7 +245,7 @@ export default {
     return {
       listing: {},
       listingLoaded: false,
-      placeholderImage: 'https://via.placeholder.com/1200x600/FFD5C2/333?text=No+Photo',
+      placeholderImage: '/placeholder.svg',
 
       // Map state
       mapReady: false,
@@ -254,6 +254,8 @@ export default {
 
       // Save/share
       busy: false,
+      // Screenshot/share feature flag (default off). See AUDIT.md §5.
+      shareEnabled: import.meta.env.VITE_ENABLE_SHARE === 'true',
       windowOrigin: typeof window !== 'undefined' ? window.location.origin : '',
 
       // Teleported menu
@@ -373,6 +375,7 @@ beforeUnmount() {
   methods: {
   /* ======= Teleported menu ======= */
   toggleMenu() {
+    if (!this.shareEnabled) return;
     if (!this.listingLoaded) return;
     this.menuOpen = !this.menuOpen;
     if (this.menuOpen) this.repositionMenu();
@@ -440,6 +443,7 @@ beforeUnmount() {
 
     /* ======= Save/Share single listing as PNG ======= */
     async saveShareImage() {
+      if (!this.shareEnabled) return;
       if (!this.listingLoaded) return;
       this.busy = true;
       try {
@@ -627,7 +631,7 @@ beforeUnmount() {
   border-radius: 20px;
   background-size: cover;
   background-position: center;
-  background-image: url("https://via.placeholder.com/1200x600/FFD5C2/333?text=No+Photo");
+  background-image: url("/placeholder.svg");
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(0,0,0,0.18);
 }
@@ -772,7 +776,7 @@ beforeUnmount() {
 .sc-hero {
   height: 520px;
   background-size: cover; background-position: center;
-  background-image: url("https://via.placeholder.com/1200x600/FFD5C2/333?text=No+Photo");
+  background-image: url("/placeholder.svg");
 }
 .sc-body { padding: 28px 36px; }
 .sc-title { font-family: 'TAN Headline', serif; font-size: 44px; color: var(--accent); line-height: 1.1; }
