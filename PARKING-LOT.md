@@ -1,0 +1,12 @@
+# Parking Lot
+
+Out-of-scope items noticed during the v1 freeze engagement. **Not built** — logged here and moved past, per the frozen scope.
+
+## Deferred (explicitly out of scope for v1)
+- OAuth providers, magic links, password reset flow (Phase 5 is email+password only).
+- Events / Eventbrite, payments / Stripe, real profile pages, push notifications, offline-first, admin dashboard.
+- Matcher scoring/ranking (stays boolean filtering).
+
+## Noticed but not addressed (scope frozen)
+- **Bundle size warning**: `dist/assets/index-*.js` is ~1.9 MB (542 KB gzip); build warns chunks exceed 500 kB. Driven largely by `mapbox-gl` and `html2canvas` in the main chunk. Fix would be route-level code-splitting / `manualChunks`. Verbatim warning:
+  > (!) Some chunks are larger than 500 kB after minification. Consider: Using dynamic import() to code-split the application; Use build.rollupOptions.output.manualChunks to improve chunking; Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
