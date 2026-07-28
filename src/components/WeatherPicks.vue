@@ -244,8 +244,14 @@ export default {
     },
 
     fetchWeather() {
+      const apiKey = import.meta.env.VITE_WEATHER_API_KEY;
+      if (!apiKey) {
+        console.warn('VITE_WEATHER_API_KEY is not set; skipping weather fetch.');
+        this.weather = { condition: 'Unavailable', temp: '--', isRain: false, isSunny: false };
+        return;
+      }
       fetch(
-        'https://api.weatherapi.com/v1/current.json?key=REDACTED_WEATHER_API_KEY&q=Atlanta'
+        `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=Atlanta`
       )
         .then((res) => res.json())
         .then((data) => {

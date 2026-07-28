@@ -233,9 +233,7 @@ import { Swiper, SwiperSlide } from 'swiper/vue';
 import 'swiper/swiper-bundle.css';
 import { getCoordinates } from '../utils/mapbox';
 
-mapboxgl.accessToken =
-  import.meta?.env?.VITE_MAPBOX_TOKEN ||
-  'REDACTED_MAPBOX_TOKEN';
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
 const BUCKET = 'locations_img';
 

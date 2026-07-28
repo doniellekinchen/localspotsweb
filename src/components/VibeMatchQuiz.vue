@@ -162,8 +162,8 @@
 </template>
 
 <script>
-/* Optional Mapbox geocoding for "Other city" — leave token empty to disable */
-const MAPBOX_TOKEN = '';
+/* Mapbox geocoding for "Other city" — enabled when VITE_MAPBOX_TOKEN is set */
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 const geocode = async (query) => {
   if (!MAPBOX_TOKEN) return null;
   try {

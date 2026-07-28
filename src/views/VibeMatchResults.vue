@@ -144,7 +144,7 @@
 import { supabase } from '../supabase';
 import mapboxgl from 'mapbox-gl';
 
-mapboxgl.accessToken = 'REDACTED_MAPBOX_TOKEN';
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
 const BUCKET = 'locations_img';
 
