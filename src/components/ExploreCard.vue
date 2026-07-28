@@ -1,7 +1,7 @@
 <template>
   <div class="explore-card" @click="goToCategory">
     <div class="emoji">{{ emoji }}</div>
-    <p class="label">{{ label }}</p>
+    <p class="page-title">{{ label }}</p>
   </div>
 </template>
 

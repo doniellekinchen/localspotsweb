@@ -38,9 +38,9 @@
 
       <!-- Picks -->
       <div class="picks-header">
-        <h4 class="picks-title">Today’s Picks</h4>
+        <h4 class="picks-title">Today's Picks</h4>
         <p class="picks-sub">
-          Tailored to the weather — <strong>{{ filteredListings.length }}</strong> spots you’ll love
+          Tailored to the weather — <strong>{{ filteredListings.length }}</strong> spots you'll love
         </p>
       </div>
 
@@ -67,7 +67,6 @@
             </router-link>
           </div>
 
-          <!-- soft fade edges -->
           <div class="edge-mask left"></div>
           <div class="edge-mask right"></div>
         </div>
@@ -79,67 +78,302 @@
 </template>
 
 <script>
-import listings from '../data/listings.json'
+import { supabase } from '../supabase';
 
 export default {
   name: 'WeatherPicks',
   data() {
     return {
       weather: null,
-      placeholderImage: 'https://via.placeholder.com/200x120?text=WBITC',
-    }
+      listings: [],
+      placeholderImage: 'public/placeholder-200x120.png',
+
+      // NEW: rotation state so we can reshuffle every minute
+      rotationTick: 0,
+      rotationTimer: null,
+    };
   },
+
   computed: {
     filteredListings() {
-      if (!this.weather) return [];
-      const isRain = this.weather.isRain;
+      if (!this.weather || !this.listings.length) return [];
 
-      return listings
-        .filter(item => {
-          const locationType = (item["in or out"] || '').toLowerCase();
-          if (isRain) {
-            return locationType === 'in' || locationType === 'hybrid';
-          } else {
-            return locationType === 'out' || locationType === 'hybrid';
+      // 👀 depend on rotationTick so this recomputes every minute
+      const _tick = this.rotationTick;
+
+      // ------- Score each listing based on weather -------
+      const scored = this.listings.map((it) => {
+        const setting = this.settingFor(it); // indoor | outdoor | hybrid | unknown
+        let score = 0;
+
+        const sheltered = this.isSheltered(it); // covered patio / roof / canopy etc.
+        const hotBoost = it.isHot ? 0.6 : 0;
+
+        if (this.weather.isRain) {
+          if (setting === 'indoor') score += 3;
+          else if (setting === 'hybrid') score += 2;
+          else if (setting === 'outdoor') score += sheltered ? 0.5 : -2;
+
+          if (this.hasAny(it, ['cozy', 'coffee', 'café', 'cafe', 'speakeasy', 'board game', 'arcade'])) {
+            score += 0.5;
           }
-        })
-        .slice(0, 12);
+        } else if (this.weather.isSunny) {
+          if (setting === 'outdoor') score += 3;
+          else if (setting === 'hybrid') score += 2;
+          else if (setting === 'indoor') score += 0.5;
+        } else {
+          if (setting === 'hybrid') score += 2.5;
+          else if (setting === 'outdoor' || setting === 'indoor') score += 1;
+        }
+
+        score += hotBoost;
+
+        return { ...it, _score: score, _setting: setting };
+      });
+
+      // Sort by score desc, then name for stability
+      scored.sort((a, b) => b._score - a._score || a.name.localeCompare(b.name));
+
+      const hasPositive = scored.some((x) => x._score > 0);
+      const source = hasPositive ? scored : this.listings;
+
+      // ------- Group by placeType, pick 1 random per type -------
+      const byType = {};
+      source.forEach((it) => {
+        const type = it.placeType || 'Other';
+        (byType[type] = byType[type] || []).push(it);
+      });
+
+      const types = Object.keys(byType);
+      if (!types.length) return [];
+
+      const maxTotal = 12;        
+      const selected = [];
+      const usedTypes = new Set();
+
+      // simple shuffle helper
+      const shuffle = (arr) => arr.slice().sort(() => Math.random() - 0.5);
+
+      // 1️⃣ first pass: one listing per place type
+      shuffle(types).forEach((type) => {
+        if (selected.length >= maxTotal) return;
+
+        const group = byType[type];
+        if (!group || !group.length) return;
+
+        // bias toward the top-scoring few in each type, but choose randomly among them
+        const pool = group.slice(0, Math.min(3, group.length)); // top 3 of this type
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) {
+          selected.push(pick);
+          usedTypes.add(type);
+        }
+      });
+
+      // 2️⃣ optional fill: if we still have room AND unused types, pull more unique types
+      if (selected.length < Math.min(maxTotal, source.length)) {
+        const remaining = source.filter((it) => {
+          const type = it.placeType || 'Other';
+          return !usedTypes.has(type) && !selected.some((s) => s.id === it.id);
+        });
+
+        for (const it of remaining) {
+          if (selected.length >= maxTotal) break;
+          selected.push(it);
+          usedTypes.add(it.placeType || 'Other');
+        }
+      }
+
+      // result: at most 1 per placeType, shuffled, re-rolled every minute
+      return selected;
+    },
+  },
+
+  async mounted() {
+    this.fetchWeather();
+    await this.fetchListings();
+    this.startRotation(); // NEW: kick off 1-minute reshuffle
+  },
+
+  beforeUnmount() {
+    if (this.rotationTimer) {
+      clearInterval(this.rotationTimer);
+      this.rotationTimer = null;
     }
   },
-  mounted() {
-    fetch('https://api.weatherapi.com/v1/current.json?key=REDACTED_WEATHER_API_KEY&q=Atlanta')
-      .then(res => res.json())
-      .then(data => {
-        const condition = data.current.condition.text.toLowerCase();
-        this.weather = {
-          condition: data.current.condition.text,
-          temp: data.current.temp_f,
-          isRain: condition.includes('rain') || condition.includes('thunder'),
-          isSunny: condition.includes('sun') || condition.includes('clear'),
-        };
-      })
-      .catch(err => {
-        console.error('Weather fetch error:', err);
-        this.weather = {
-          condition: 'Unavailable',
-          temp: '--',
-          isRain: false,
-          isSunny: false
-        };
-      });
-  },
+
   methods: {
+    /* ---------------- Rotation timer ---------------- */
+    startRotation() {
+      // bump the tick now so first render gets a random mix
+      this.rotationTick++;
+
+      // then bump every 60s
+      this.rotationTimer = setInterval(() => {
+        this.rotationTick++;
+      }, 60_000);
+    },
+
+    /* ---------------- Fetchers ---------------- */
+    async fetchListings() {
+      try {
+        const { data, error } = await supabase
+          .from('atl_locations4')
+          .select('*')
+          .limit(100);
+
+        if (error) {
+          console.error('Error fetching listings:', error.message);
+          return;
+        }
+
+        this.listings = (data || []).map((item) => ({
+          ...item,
+          image: this.getImageUrl(item.image),
+          vibe: this.fixArray(item.vibe),
+          tags: this.fixArray(item.tags),
+          placeType: this.normalizeStr(item.placeType || item.place_type || item.category),
+          in_or_out: this.normalizeStr(
+            item.in_or_out || item.indoor_outdoor || item.setting || item.indoorOutdoor
+          ),
+          desc: this.normalizeStr(item.description || item.notes || '')
+        }));
+      } catch (err) {
+        console.error('Error in fetchListings:', err);
+      }
+    },
+
+    fetchWeather() {
+      fetch(
+        'https://api.weatherapi.com/v1/current.json?key=REDACTED_WEATHER_API_KEY&q=Atlanta'
+      )
+        .then((res) => res.json())
+        .then((data) => {
+          const condition = (data?.current?.condition?.text || '').toLowerCase();
+          this.weather = {
+            condition: data?.current?.condition?.text || 'Unavailable',
+            temp: Math.round(data?.current?.temp_f ?? 0),
+            isRain:
+              condition.includes('rain') ||
+              condition.includes('drizzle') ||
+              condition.includes('shower') ||
+              condition.includes('thunder'),
+            isSunny: condition.includes('sun') || condition.includes('clear')
+          };
+        })
+        .catch((err) => {
+          console.error('Weather fetch error:', err);
+          this.weather = { condition: 'Unavailable', temp: '--', isRain: false, isSunny: false };
+        });
+    },
+
+    /* ---------------- Image helpers ---------------- */
+    getImageUrl(imageField) {
+      if (!imageField) return this.placeholderImage;
+      if (typeof imageField === 'string' && /^https?:\/\//i.test(imageField)) return imageField;
+      return this.pathToPublicUrl(imageField);
+    },
+    pathToPublicUrl(path) {
+      if (!path) return this.placeholderImage;
+      const cleanPath = String(path).replace(/^\/+/, '');
+      const { data } = supabase.storage.from('locations_img').getPublicUrl(cleanPath);
+      return data?.publicUrl || this.placeholderImage;
+    },
+
+    /* ---------------- Normalizers ---------------- */
+    normalizeStr(v) {
+      if (v == null) return '';
+      return String(v).toLowerCase();
+    },
+    fixArray(field) {
+      if (field == null) return [];
+      if (Array.isArray(field)) return field.filter((x) => x != null && String(x).trim() !== '');
+      if (typeof field === 'string') {
+        const trimmed = field.trim();
+        if (!trimmed) return [];
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) return parsed.filter(Boolean);
+        } catch (_) {}
+        if (trimmed.includes(',')) return trimmed.split(',').map((x) => x.trim()).filter(Boolean);
+        return [trimmed];
+      }
+      return [String(field)].filter(Boolean);
+    },
+
+    /* ---------------- Weather-aware scoring helpers ---------------- */
+    collectText(it) {
+      const bits = [
+        it.in_or_out,
+        it.placeType,
+        ...(Array.isArray(it.vibe) ? it.vibe : []),
+        ...(Array.isArray(it.tags) ? it.tags : []),
+        it.desc,
+        it.name
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      return bits;
+    },
+
+    isSheltered(it) {
+      const t = this.collectText(it);
+      return (
+        /covered|canopy|awning|roof(ed)?|igloo|greenhouse|enclosed\s*patio|indoor\/outdoor|indoor-?outdoor|beer\s*garden/i.test(
+          t
+        ) || it.in_or_out.includes('hybrid')
+      );
+    },
+
+    settingFor(it) {
+      const v = it.in_or_out;
+      if (v.includes('indoor')) return 'indoor';
+      if (v.includes('outdoor')) return v.includes('indoor') ? 'hybrid' : 'outdoor';
+      if (v.includes('hybrid') || v.includes('both')) return 'hybrid';
+
+      const t = this.collectText(it);
+
+      const isIndoor =
+        /(indoor|inside|arcade|museum|gallery|theater|cinema|escape\s*room|bowling|bar|club|lounge|speakeasy|coffee|café|cafe|spa|studio|axe\s*throw|bookstore|board\s*game)/i.test(
+          t
+        );
+
+      const isOutdoor =
+        /(outdoor|patio|rooftop|park|trail|hike|garden|zoo|lake|beach|greenway|picnic|outdoors|open[-\s]?air)/i.test(
+          t
+        );
+
+      const isHybrid =
+        /(indoor\s*\/\s*outdoor|indoor-?outdoor|courtyard|terrace|beer\s*garden|food\s*hall|market)/i.test(
+          t
+        ) || (isIndoor && isOutdoor);
+
+      if (isHybrid) return 'hybrid';
+      if (isIndoor && !isOutdoor) return 'indoor';
+      if (isOutdoor && !isIndoor) return 'outdoor';
+      return 'unknown';
+    },
+
+    hasAny(it, keywords) {
+      const t = this.collectText(it);
+      return keywords.some((k) => t.includes(String(k).toLowerCase()));
+    },
+
+    /* ---------------- Scroll buttons ---------------- */
     scrollLeft() {
-      this.$refs.scrollBox.scrollBy({ left: -280, behavior: 'smooth' });
+      this.$refs.scrollBox?.scrollBy({ left: -280, behavior: 'smooth' });
     },
     scrollRight() {
-      this.$refs.scrollBox.scrollBy({ left: 280, behavior: 'smooth' });
+      this.$refs.scrollBox?.scrollBy({ left: 280, behavior: 'smooth' });
     }
   }
-}
+};
 </script>
 
+
 <style scoped>
+
 /* ===== Palette (match Home.vue) ===== */
 :root {
   --bg1: #FFF9F6;
@@ -155,6 +389,7 @@ export default {
 .weather-section {
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   padding: 2.25rem 1.5rem;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 .weather-wrap {
@@ -186,24 +421,30 @@ export default {
 .wx-meta { display: grid; gap: .15rem; }
 .wx-title {
   margin: 0;
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: 'TAN Headline', serif;
   font-size: clamp(1.2rem, 2.2vw, 1.6rem);
   color: var(--accent);
 }
 .wx-condition {
-  margin: 0; color: var(--muted); font-weight: 600; letter-spacing: .2px;
+  margin: 0; 
+  color: var(--muted); 
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500; 
+  letter-spacing: .2px;
   font-size: .98rem;
 }
 
 .wx-right { display: flex; align-items: center; gap: .6rem; }
 .wx-temp {
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(1.1rem, 2vw, 1.35rem);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--accent);
 }
 .wx-chip {
   display: inline-flex; align-items: center;
-  font-weight: 800;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
   padding: .35rem .6rem;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -220,12 +461,17 @@ export default {
 }
 .picks-title {
   margin: 0;
+  font-family: 'TAN Headline', serif;
   font-size: 1.05rem;
   font-weight: 800;
   color: var(--accent);
 }
 .picks-sub {
-  margin: 0; color: var(--muted); font-size: .95rem;
+  margin: 0; 
+  color: var(--muted); 
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: .95rem;
+  font-weight: 400;
 }
 
 /* === Carousel === */
@@ -286,13 +532,18 @@ export default {
 }
 .card-name {
   margin: 0 0 .25rem 0;
-  font-weight: 800;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
   font-size: 1rem;
   color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .card-meta {
-  margin: 0; font-size: .9rem; color: #666;
+  margin: 0; 
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: .9rem; 
+  font-weight: 400;
+  color: #666;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 

@@ -169,26 +169,27 @@ export default {
   min-height: 100vh;
   padding: 2.2rem 1.5rem;
   color: var(--text);
-  font-family: "Special Gothic Expanded One", sans-serif;
 }
 
 .fav-header{
   max-width:1200px;margin:0 auto 1rem;display:flex;gap:1rem;
   align-items:flex-end;justify-content:space-between;flex-wrap:wrap;
+  
 }
 .title{
   display:flex;align-items:center;gap:.5rem;
   font-size: clamp(2rem, 5vw, 3rem); color:var(--accent); margin:0; font-weight:700;
+  font-family: "TAN Headline", sans-serif;
 }
 .title-icon{font-size:1.1em}
-.subtitle{margin:.25rem 0 0 0;color:#588B8B;font-size:1.05rem}
+.subtitle{margin:.25rem 0 0 0;color:#588B8B;font-size:1.05rem; font-family: "Inter", sans-serif; font-weight: 300;}
 
 .header-actions{display:flex;gap:.6rem;align-items:center}
 .btn{
   background: linear-gradient(135deg, var(--accent2), var(--accent));
   color:#fff;border:none;border-radius:999px;padding:.6rem 1rem;
   font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(242,143,59,.35);
-  transition: transform .15s ease, box-shadow .15s ease, opacity .2s;
+  transition: transform .15s ease, box-shadow .15s ease, opacity .2s; font-family: "Inter", sans-serif; font-weight: 500;
 }
 .btn:hover{ transform: translateY(-1px); box-shadow:0 12px 28px rgba(242,143,59,.45); }
 .btn:disabled{opacity:.6;cursor:not-allowed}
@@ -229,9 +230,9 @@ export default {
 .badge.price{ bottom:10px; right:10px; }
 
 .content{ padding:.85rem .95rem 1rem; }
-.name{ font-size:1.12rem; margin:0 0 .25rem; font-weight:700; color:var(--text); line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.meta{ font-size:.92rem; color:#666; margin:0 0 .45rem; min-height:1.2em; }
-.description{ font-size:.92rem;color:#4f4f4f;margin:0 }
+.name{ font-size:1.12rem; margin:0 0 .25rem; font-weight:700; color:var(--text); line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family: "TAN Headline", sans-serif; font-weight: 300;}
+.meta{ font-size:.92rem; color:#666; margin:0 0 .45rem; min-height:1.2em; font-family: "Inter", sans-serif; font-weight: 200;}
+.description{ font-size:.92rem;color:#4f4f4f;margin:0; font-family: "Inter", sans-serif; font-weight: 400; }
 
 .favorite-btn{
   position:absolute; top:.6rem; right:.6rem; width:36px;height:36px;border-radius:999px;

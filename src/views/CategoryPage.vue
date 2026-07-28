@@ -3,12 +3,15 @@
     <h1 class="page-title">{{ title }}</h1>
 
     <div v-if="Object.keys(groupedListings).length">
-      <div
+      <section
         v-for="(group, type) in groupedListings"
         :key="type"
         class="group-section"
       >
-        <h2 class="group-title">{{ formatPlaceType(type) }}</h2>
+        <h2 class="group-title">
+          {{ formatPlaceType(type) }}
+        </h2>
+
         <div class="listing-grid">
           <ListingCard
             v-for="listing in group"
@@ -16,7 +19,7 @@
             :listing="listing"
           />
         </div>
-      </div>
+      </section>
     </div>
 
     <div v-else class="no-results">
@@ -44,7 +47,11 @@ export default {
     groupedListings() {
       const groups = {};
       this.listings.forEach(item => {
-        const type = item.placeType || 'Other';
+        const rawType = Array.isArray(item.placeType)
+          ? (item.placeType[0] || 'Other')
+          : (item.placeType || 'Other');
+
+        const type = rawType || 'Other';
         if (!groups[type]) groups[type] = [];
         groups[type].push(item);
       });
@@ -52,23 +59,73 @@ export default {
     }
   },
   async created() {
-    const category = this.$route.params.name;
-    this.title = category;
+    const rawCategory = this.$route.params.name || '';
+    this.title = this.prettyLabel(rawCategory);
 
+    const needle = rawCategory.trim().toLowerCase();
+
+    // Be forgiving about how "vibe" is stored (string, array, JSON, CSV)
     const { data, error } = await supabase
       .from('atl_locations4')
-      .select('*')
-      .contains('vibe', [category])
-      .order('name');
+      .select('id,name,price,vibe,"placeType",city,image,description')
+      .order('name', { ascending: true });
 
     if (error) {
       console.error('Failed to fetch listings:', error.message);
       return;
     }
 
-    this.listings = data || [];
+    const normalized = (data || []).map(item => {
+      return {
+        ...item,
+        vibe: this.fixArray(item.vibe),
+        placeType: this.fixArray(item.placeType)
+      };
+    });
+
+    // Filter by vibe, case-insensitive match
+    const filtered = needle
+      ? normalized.filter(item =>
+          item.vibe.some(v => String(v).trim().toLowerCase() === needle)
+        )
+      : normalized;
+
+    this.listings = filtered;
   },
   methods: {
+    prettyLabel(slug) {
+      if (!slug) return 'Results';
+      // turn "hidden-gem" or "hidden gem" into "Hidden Gem"
+      return slug
+        .toString()
+        .replace(/[-_]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, c => c.toUpperCase());
+    },
+    fixArray(field) {
+      if (field == null) return [];
+      if (Array.isArray(field)) return field.filter(x => x != null && String(x).trim() !== '');
+
+      const trimmed = String(field).trim();
+      if (!trimmed) return [];
+
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (Array.isArray(parsed)) return parsed.filter(Boolean);
+      } catch (_) {
+        // not JSON, fall through
+      }
+
+      if (trimmed.includes(',')) {
+        return trimmed
+          .split(',')
+          .map(x => x.trim())
+          .filter(Boolean);
+      }
+
+      return [trimmed];
+    },
     formatPlaceType(type) {
       const icons = {
         restaurant: '🍽',
@@ -79,43 +136,89 @@ export default {
         museum: '🏛️',
         park: '🏞️'
       };
-      return `${icons[type.toLowerCase()] || '📍'} ${type}`;
+      const t = String(type || 'Other');
+      return `${icons[t.toLowerCase()] || '📍'} ${t}`;
     }
   }
 };
 </script>
 
 <style scoped>
+
+
 .category-page {
-  padding: 2rem;
+  --bg1: #FFF9F6;
+  --bg2: #FFEFE7;
+  --accent: #C8553D;
+  --border: rgba(200, 85, 61, 0.14);
+
+  min-height: 100vh;
+  padding: 2.5rem 1.5rem 3rem;
+  background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+  color: #333;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
+/* Page title */
 .page-title {
-  font-size: 2rem;
-  margin-bottom: 2rem;
-  color: #C8553D;
+  font-family: 'TAN Headline', serif;
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  color: var(--accent);
+  text-align: center;
+  margin: 0 0 2.3rem;
+  font-weight: 700;
 }
 
+/* Group sections */
 .group-section {
-  margin-bottom: 3rem;
+  max-width: 1200px;
+  margin: 0 auto 3rem;
 }
 
 .group-title {
+  font-family: 'TAN Headline', serif;
   font-size: 1.5rem;
-  font-weight: bold;
-  margin-bottom: 1rem;
-  color: #C8553D;
-}
-
-.listing-grid {
+  font-weight: 700;
+  margin: 0 0 1rem;
+  color: var(--accent);
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.4rem;
 }
 
+/* Listing grid */
+.listing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.2rem;
+}
+
+/* No results */
 .no-results {
   font-style: italic;
-  margin-top: 2rem;
+  margin-top: 2.5rem;
   color: #666;
+  text-align: center;
+  font-size: 0.98rem;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .category-page {
+    padding: 2rem 1rem 2.5rem;
+  }
+  .group-section {
+    margin-bottom: 2.5rem;
+  }
+  .listing-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .category-page {
+    padding: 1.75rem 0.85rem 2.25rem;
+  }
 }
 </style>

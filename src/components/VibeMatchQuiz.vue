@@ -1,24 +1,18 @@
 <template>
   <section class="quiz-section" aria-labelledby="quiz-title">
     <!-- header -->
-    <header class="quiz-header">
-      <div>
-         <span class="icon">✨</span> 
-        <h1 id="quiz-title" class="title">
-         Find Your Vibe
-        </h1>
-        <p class="subtitle">Answer a few quick questions to get personalized matches.</p>
-      </div>
+<header class="quiz-header">
+  <div>
+    <!-- <span class="icon">✨</span> -->
+    <h1 id="quiz-title" class="page-title">✨Find Your <span class="page-highlight">Vibe✨</span></h1>
+    <p class="page-subtitle">Answer a few quick questions to get personalized matches.</p>
+  </div>
 
-      <!-- progress -->
+
       <div class="progress-wrap" v-if="questions && questions.length">
-        <span class="progress-text">Step {{ Math.min(step + 1, questions.length + 1) }} of {{ questions.length + 1 }}</span>
+        <span class="progress-text">Step {{ Math.min(step + 1, totalSteps) }} of {{ totalSteps }}</span>
         <div class="progress-dots">
-          <span
-            v-for="i in (questions.length + 1)"
-            :key="i"
-            :class="['dot', { active: step + 1 === i }]"
-          />
+          <span v-for="i in totalSteps" :key="i" :class="['dot', { active: step + 1 === i }]" />
         </div>
       </div>
     </header>
@@ -26,289 +20,583 @@
     <!-- card -->
     <div class="quiz-card">
       <transition name="fade" mode="out-in">
-        <!-- Step 0: location -->
-<div v-if="step === 0" key="loc" class="step location-step">
-  <h2 class="step-title">Where are you located?</h2>
+        <!-- ============ STEP 0: LOCATION (new) ============ -->
+        <div v-if="step === 0" key="loc" class="step location-step">
+          <h2 class="step-title">Which area are you exploring?</h2>
+          <p class="step-sub">Pick neighborhoods, suburbs, zones, use your location, or type a city.</p>
 
-  <div class="location-input-wrap">
-    <input
-      v-model="locationInput"
-      class="location-input"
-      placeholder="Enter your neighborhood"
-      aria-label="Enter your neighborhood"
-    />
-    <button @click="submitLocation" class="btn btn-accent">Next →</button>
-  </div>
+          <!-- segmented control -->
+          <div class="segment">
+            <button
+              v-for="m in ['near','atlMetro','other']"
+              :key="m"
+              :class="['seg-btn', { active: locMode === m }]"
+              @click="onModeChange(m)"
+            >
+              {{ m === 'near' ? 'Near me' : m === 'atlMetro' ? 'Atlanta Metro' : 'Other city' }}
+            </button>
+          </div>
 
-  <ul v-if="suggestions.length" class="autocomplete-list" role="listbox">
-    <li
-      v-for="(s, i) in suggestions"
-      :key="i"
-      class="autocomplete-item"
-      role="option"
-      @click="selectSuggestion(s)"
-    >
-      {{ s.placeName }}
-    </li>
-  </ul>
-</div>
+          <!-- NEAR ME -->
+          <div v-if="locMode==='near'" class="near-me">
+            <p class="muted center">We’ll find great spots nearby using your location.</p>
+            <button class="btn btn-accent" @click="useMyLocation" :disabled="busy">{{ busy ? 'Getting location…' : 'Use my location →' }}</button>
+          </div>
 
+          <!-- OTHER CITY -->
+          <div v-if="locMode==='other'" class="other-city">
+            <div class="search-input">
+              <span class="search-ico">🔎</span>
+              <input
+                v-model="otherCity"
+                class="input"
+                placeholder="City or area (e.g., Athens, GA)"
+                @keyup.enter="submitOtherCity"
+              />
+            </div>
+            <button class="btn btn-accent" @click="submitOtherCity">Next →</button>
+          </div>
 
-        <!-- Other steps -->
-        <!-- Other steps -->
-<div
-  v-else
-  key="q"
-  :class="['step', { 'vibe-step': step === vibeStep, 'budget-step': step === budgetStep }]"
->
-  <h2 class="step-title">{{ currentQuestion.question }}</h2>
+          <!-- ATLANTA METRO -->
+          <div v-if="locMode==='atlMetro'" class="atl-wrap">
+            <!-- sub tabs -->
+            <div class="subtabs">
+              <button
+                v-for="t in metroTabs"
+                :key="t.key"
+                :class="['subtab', { active: metroTab===t.key }]"
+                @click="onMetroTab(t.key)"
+              >
+                {{ t.label }}
+              </button>
+            </div>
 
-  <div class="options-wrap">
-    <button
-      v-for="(option, index) in currentQuestion.options"
-      :key="index"
-      :class="['chip', { selected: isSelected(option) }]"
-      @click="handleOptionClick(option)"
-    >
-      {{ option }}
-    </button>
-  </div>
+            <!-- filter within list -->
+            <div class="search-input">
+              <span class="search-ico">🔎</span>
+              <input
+                v-model="filterTerm"
+                class="input"
+                :placeholder="`Search ${metroTab==='zones' ? 'zones' : 'areas'}…`"
+              />
+            </div>
 
-  <div class="actions" v-if="step === vibeStep || step === budgetStep">
-    <button class="btn" @click="step = Math.max(0, step - 1)">← Back</button>
-    <button class="btn btn-accent" @click="submitMultiSelect">Next →</button>
-  </div>
-</div>
+            <!-- selected tray -->
+            <div v-if="selectedAreas.length || selectedZonesSelected.length" class="selected-tray">
+              <span
+                v-for="name in selectedZonesSelected"
+                :key="'zone-'+name"
+                class="sel-chip"
+                @click="removeZone(name)"
+                title="Remove zone"
+              >
+                {{ name }} ✕
+              </span>
+              <span
+                v-for="name in selectedAreas"
+                :key="'area-'+name"
+                class="sel-chip"
+                @click="toggleArea(name)"
+                title="Remove"
+              >
+                {{ name }} ✕
+              </span>
+            </div>
 
+            <!-- grid -->
+            <div class="grid">
+              <button
+                v-for="name in visibleItems"
+                :key="name"
+                :class="['tile', { selected: isItemSelected(name) }]"
+                @click="onTileClick(name)"
+                :title="`Toggle ${name}`"
+              >
+                <span class="tile-ico">📍</span>
+                <span class="tile-label">{{ name }}</span>
+                <span v-if="isItemSelected(name)" class="check">✓</span>
+              </button>
+              <p v-if="!visibleItems.length" class="muted center">No matches. Try another term.</p>
+            </div>
+
+            <!-- overlay footer -->
+            <div class="footer-bar">
+              <div class="footer-note">
+                <span>📌</span>
+                <strong>{{ selectedCountText }}</strong>
+              </div>
+              <button class="footer-cta" :disabled="!selectedAreas.length" @click="submitAtlantaMetro">
+                Continue →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ STEPS 1..: QUESTIONS ============ -->
+        <div
+          v-else
+          key="q"
+          :class="['step', { 'vibe-step': step === vibeStep, 'budget-step': step === budgetStep }]"
+        >
+          <h2 class="step-title">{{ currentQuestion.question }}</h2>
+
+          <div class="options-wrap">
+            <button
+              v-for="(option, index) in currentQuestion.options"
+              :key="index"
+              :class="['chip', { selected: isSelected(option) }]"
+              @click="handleOptionClick(option)"
+            >
+              {{ option }}
+            </button>
+          </div>
+
+          <div class="actions" v-if="step === vibeStep || step === budgetStep">
+            <button class="btn" @click="step = Math.max(0, step - 1)">← Back</button>
+            <button class="btn btn-accent" @click="submitMultiSelect">Next →</button>
+          </div>
+        </div>
       </transition>
     </div>
   </section>
 </template>
 
 <script>
-import mbxGeocoding from '@mapbox/mapbox-sdk/services/geocoding';
-
-const mapboxToken = 'REDACTED_MAPBOX_TOKEN';
-const geocodingClient = mbxGeocoding({ accessToken: mapboxToken });
+/* Optional Mapbox geocoding for "Other city" — leave token empty to disable */
+const MAPBOX_TOKEN = '';
+const geocode = async (query) => {
+  if (!MAPBOX_TOKEN) return null;
+  try {
+    const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_TOKEN}&autocomplete=true&limit=1`;
+    const res = await fetch(url);
+    const json = await res.json();
+    const f = json.features?.[0];
+    return f ? { lat: f.center[1], lon: f.center[0], placeName: f.place_name } : null;
+  } catch { return null; }
+};
 
 export default {
   name: 'VibeMatchQuiz',
   data() {
     return {
       step: 0,
-      locationInput: '',
-      suggestions: [],
-      coords: null,
+
+      /* ----- LOCATION STEP STATE (new) ----- */
+      busy: false,
+      locMode: 'atlMetro',                 // 'near' | 'atlMetro' | 'other'
+      metroTab: 'itp',                     // 'itp' | 'otp' | 'zones'
+      otherCity: '',
+      filterTerm: '',
+      selectedAreas: [],
+      ZONES: {
+        'OTP – North': ['Sandy Springs','Dunwoody','Brookhaven','Chamblee','Doraville','Alpharetta','Roswell','Johns Creek','Peachtree Corners','Duluth','Norcross'],
+        'OTP – West': ['Smyrna','Vinings','Marietta','Mableton'],
+        'OTP – East': ['Decatur','Avondale Estates','Tucker','Stone Mountain'],
+        'OTP – South': ['College Park','East Point','Hapeville','Forest Park'],
+        ITP: ['Midtown','Old Fourth Ward','Inman Park','Buckhead','West Midtown','Downtown','Virginia-Highland','Edgewood','Grant Park','Little Five Points','Cabbagetown','Reynoldstown','Castleberry Hill','West End','Kirkwood'],
+        OTP: ['Decatur','Avondale Estates','Brookhaven','Sandy Springs','Dunwoody','Chamblee','Doraville','Smyrna','Marietta','Vinings','Mableton','Alpharetta','Roswell','Johns Creek','Peachtree Corners','Duluth','Norcross','Tucker','Stone Mountain','College Park','East Point','Hapeville','Forest Park'],
+        OTM: ['Dahlonega', 'Ball Ground', 'Monroe', 'Newnan', 'Braselton', 'Ringgold', 'Cleveland', 'Blue Ridge', 'Villa Rica', 'Dawsonville', 'Rabun Gap', 'Winder', 'Hartwell'],
+      },
+
+      /* ----- REST OF QUIZ ----- */
       answers: [],
       selectedMulti: [],
-      vibeStep: 2,   // multi-select step index (as in your original)
-      budgetStep: 3, // multi-select step index (as in your original)
+      vibeStep: 2,
+      budgetStep: 3,
       questions: [
-        {
-          question: "Who are you with? Choose one.",
-          options: ["Solo", "Date Night", "Family", "Friends", "First Date", "Second Date", "Group Outing", "Tourist", "Locals", "Late Night"]
-        },
-        {
-          question: "What's your vibe today? Choose many.",
-          options: ["Foodie", "Chill", "Adventurous", "Romantic", "Arts & Culture", "Trendy", "Artsy", "Nature", "Historic", "Luxury", "Quirky", "Quiet", "Sporty", "Cultural", "Hidden Gem", "Social", "Active"]
-        },
-        {
-          question: "What's your budget? Choose many",
-          options: ["$", "$$", "$$$", "$-$$", "$$-$$$"]
-        }
-      ]
+        { question: "Who are you with? Choose one.", options: ["Solo","Date Night","Family","Friends","First Date","Second Date","Group Outing","Tourist","Locals","Late Night"] },
+        { question: "What's your vibe today? Choose many.", options: ["Foodie","Chill","Adventurous","Romantic","Arts & Culture","Trendy","Artsy","Nature","Historic","Luxury","Quirky","Quiet","Sporty","Cultural","Hidden Gem","Social","Active"] },
+        { question: "What's your budget? Choose many", options: ["$","$$","$$$","$-$$","$$-$$$"] }
+      ],
+
+      /* ----- Outside-metro support ----- */
+      outsideMode: false,
+      outsideCities: ['Dahlonega','Ball Ground','Monroe','Newnan','Carrollton','Canton','Athens'], // extend as you like
+      selectedOutside: [],
     };
   },
-  watch: {
-    async locationInput(newVal) {
-      if (newVal.length < 3) {
-        this.suggestions = [];
+
+  computed: {
+    totalSteps() { return this.questions.length + 1; },
+    currentQuestion() { return this.questions[this.step - 1]; },
+
+    metroTabs() {
+      return [
+        { key: 'itp', label: 'Neighborhoods (ITP)' },
+        { key: 'otp', label: 'Suburbs (OTP)' },
+        { key: 'zones', label: 'Quick Zones' },
+        { key: 'otm', label: 'Outside Metro Atlanta (OTM)'},
+      ];
+    },
+
+    listForCurrentTab() {
+      if (this.metroTab === 'itp') return this.ZONES.ITP;
+      if (this.metroTab === 'otp') return this.ZONES.OTP;
+      if (this.metroTab === 'otm') return this.ZONES.OTM;
+      return Object.keys(this.ZONES).filter(k => !['ITP','OTP'].includes(k));
+
+    },
+
+    visibleItems() {
+      const list = this.listForCurrentTab || [];
+      if (!this.filterTerm.trim()) return list;
+      const t = this.filterTerm.toLowerCase();
+      return list.filter(n => n.toLowerCase().includes(t));
+    },
+
+    selectedZonesSelected() {
+      // Show fully-selected zones in the tray
+      return Object.keys(this.ZONES)
+        .filter(z => !['ITP','OTP'].includes(z))
+        .filter(z => this.ZONES[z].every(a => this.selectedAreas.includes(a)));
+    },
+
+    selectedCountText() {
+      const c = this.selectedAreas.length + (this.selectedOutside?.length || 0);
+      return c ? `${c} selected` : 'Choose one or more areas';
+    },
+  },
+
+  methods: {
+    /* ---------- Location helpers ---------- */
+    onModeChange(m) {
+      this.locMode = m;
+      this.filterTerm = '';
+      this.metroTab = 'itp';
+      this.selectedAreas = [];
+      this.otherCity = '';
+      // preserve outsideMode / selectedOutside intentionally (user may toggle separately)
+    },
+    onMetroTab(key) {
+      this.metroTab = key;
+      this.filterTerm = '';
+    },
+    isItemSelected(name) {
+      if (this.metroTab === 'zones') {
+        const members = this.ZONES[name] || [];
+        return members.length && members.every(a => this.selectedAreas.includes(a));
+      }
+      return this.selectedAreas.includes(name);
+    },
+    toggleArea(name) {
+      const i = this.selectedAreas.indexOf(name);
+      if (i >= 0) this.selectedAreas.splice(i, 1);
+      else this.selectedAreas.push(name);
+    },
+    onTileClick(name) {
+      if (this.metroTab === 'zones') {
+        const members = this.ZONES[name] || [];
+        const hasAll = members.every(a => this.selectedAreas.includes(a));
+        this.selectedAreas = hasAll
+          ? this.selectedAreas.filter(a => !members.includes(a))
+          : Array.from(new Set([...this.selectedAreas, ...members]));
+      } else {
+        this.toggleArea(name);
+      }
+    },
+
+    toggleOutside(city) {
+      const i = this.selectedOutside.indexOf(city);
+      if (i >= 0) this.selectedOutside.splice(i,1);
+      else this.selectedOutside.push(city);
+    },
+
+    removeZone(zName) {
+      const members = this.ZONES[zName] || [];
+      this.selectedAreas = this.selectedAreas.filter(a => !members.includes(a));
+    },
+
+    async useMyLocation() {
+      if (!navigator.geolocation) {
+        alert('Location is not supported in this browser.');
         return;
       }
-      try {
-        const response = await geocodingClient
-          .forwardGeocode({ query: newVal, autocomplete: true, limit: 5 })
-          .send();
-        const features = response.body.features || [];
-        this.suggestions = features.map(f => ({
-          placeName: f.place_name,
-          lat: f.geometry.coordinates[1],
-          lon: f.geometry.coordinates[0]
-        }));
-      } catch (err) {
-        console.error('Failed to fetch suggestions:', err.message);
-        this.suggestions = [];
-      }
-    }
-  },
-  computed: {
-    currentQuestion() {
-      return this.questions[this.step - 1];
+      this.busy = true;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          this.busy = false;
+          const { latitude, longitude } = pos.coords;
+          // include outside selection if present
+          const locationObj = { placeName: 'near-me', lat: latitude, lon: longitude };
+          if (this.outsideMode && this.selectedOutside.length) {
+            locationObj.outside = true;
+            locationObj.outsideCities = this.selectedOutside.slice();
+          }
+          this.answers.push(locationObj);
+          this.step++;
+        },
+        (err) => {
+          this.busy = false;
+          console.warn('Geolocation error:', err?.message);
+          alert('Could not get your location. Try allowing permission or pick Atlanta Metro.');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
     },
-    totalSteps() {
-      return this.questions.length + 1; // +1 for location
-    }
-  },
-  methods: {
-    selectSuggestion(suggestion) {
-      this.locationInput = suggestion.placeName;
-      this.coords = suggestion;
-      this.suggestions = [];
-    },
-    submitLocation() {
-      if (!this.coords || this.locationInput !== this.coords.placeName) {
-        const match = this.suggestions.find(
-          s => s.placeName.toLowerCase() === this.locationInput.toLowerCase()
-        );
-        if (match) {
-          this.selectSuggestion(match);
-        } else {
-          alert('Please select a location from the suggestions.');
-          return;
-        }
+
+    async submitOtherCity() {
+      if (!this.otherCity.trim()) {
+        alert('Please enter a city or area.');
+        return;
       }
-      this.answers.push(this.coords);
+      let coords = null;
+      if (MAPBOX_TOKEN) coords = await geocode(this.otherCity.trim());
+      const loc = coords ? coords : { placeName: this.otherCity.trim() };
+      if (this.outsideMode && this.selectedOutside.length) {
+        loc.outside = true;
+        loc.outsideCities = this.selectedOutside.slice();
+      }
+      this.answers.push(loc);
       this.step++;
     },
-    isSelected(option) {
-      return this.selectedMulti.includes(option);
+
+    // single, authoritative submit for metro/outside payload
+    submitAtlantaMetro() {
+      // allow outsideMode even if no selectedAreas (user might only want outside towns)
+      if (!this.selectedAreas.length && !this.outsideMode) {
+        alert('Choose at least one area or enable "Include locations outside Metro Atlanta".');
+        return;
+      }
+
+      const payload = {
+        placeName: this.selectedAreas.length ? this.selectedAreas.join(', ') : null,
+        areas: this.selectedAreas.slice()
+      };
+
+      if (this.outsideMode && this.selectedOutside.length) {
+        payload.outside = true;
+        payload.outsideCities = this.selectedOutside.slice();
+      }
+
+      this.answers.push(payload);
+      this.step++;
     },
+
+    /* ---------- Quiz core ---------- */
+    isSelected(option) { return this.selectedMulti.includes(option); },
+
     handleOptionClick(option) {
       if (this.step === this.vibeStep || this.step === this.budgetStep) {
-        this.selectedMulti.includes(option)
-          ? (this.selectedMulti = this.selectedMulti.filter(o => o !== option))
-          : this.selectedMulti.push(option);
+        this.selectedMulti = this.selectedMulti.includes(option)
+          ? this.selectedMulti.filter(o => o !== option)
+          : [...this.selectedMulti, option];
       } else {
         this.answers.push(option);
         this.step++;
         this.selectedMulti = [];
       }
     },
-    submitMultiSelect() {
-      if (this.selectedMulti.length === 0) {
+
+    async submitMultiSelect() {
+      if (!this.selectedMulti.length) {
         alert('Please select at least one option.');
         return;
       }
       this.answers.push(this.selectedMulti);
       this.step++;
+
       if (this.step > this.questions.length) {
         const [location, dateType, vibe, budget] = this.answers;
-        this.$router.push({
-          name: 'VibeMatchResults',
-          query: {
-            location: location.placeName,
-            lat: location.lat,
-            lon: location.lon,
-            dateType,
-            vibe: JSON.stringify(vibe),
-            budget: JSON.stringify(budget)
-          }
-        });
+        const query = {
+          dateType,
+          vibe: JSON.stringify(vibe),
+          budget: JSON.stringify(budget),
+        };
+
+        if (typeof location?.lat === 'number' && typeof location?.lon === 'number') {
+          query.lat = location.lat;
+          query.lon = location.lon;
+        }
+
+        if (location?.areas?.length) {
+          query.location = 'Atlanta Metro';
+          query.areas = location.areas.join(',');
+        } else if (location?.placeName) {
+          query.location = location.placeName;
+        }
+
+        // include outside data (CSV) if present
+        if (location?.outside) {
+          query.outside = '1';
+          query.outsideCities = Array.isArray(location.outsideCities)
+            ? location.outsideCities.join(',')
+            : String(location.outsideCities || '');
+        }
+
+        this.$router.push({ name: 'VibeMatchResults', query });
       } else {
         this.selectedMulti = [];
       }
-    }
-  }
+    },
+  },
 };
 </script>
 
-<style scoped>
-/* iOS text sizing quirks */
-html { -webkit-text-size-adjust: 100%; }
 
-/* ===== Theme tokens (match site) ===== */
+<style scoped>
+
+html { -webkit-text-size-adjust: 100%; }
 :root {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --text: #333;
-  --muted: #666;
-  --accent: #C8553D;
-  --accent-2: #F28F3B;
-  --cyan: #588B8B;
-  --apricot: #FFD5C2;
-  --chip-bg: #FFF1EC;
-  --border: rgba(200,85,61,0.14);
+  --bg1: #FFF9F6; --bg2: #FFEFE7; --text: #333; --muted: #666;
+  --accent: #C8553D; --accent-2: #F28F3B; --cyan: #588B8B; --apricot: #FFD5C2;
+  --chip-bg: #FFF1EC; --border: rgba(200,85,61,0.14);
 }
 
 .quiz-section {
   min-height: 100vh;
   padding: 2.25rem 1.25rem 3rem;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   color: var(--text);
   display: grid;
   grid-template-rows: auto auto;
   gap: 1rem;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden; 
 }
 
-/* soft background blobs */
-.quiz-section::before,
-.quiz-section::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  filter: blur(12px);
-}
-.quiz-section::before {
-  right: -80px; top: -80px;
-  width: 360px; height: 360px;
-  background: radial-gradient(ellipse at center, rgba(242,143,59,0.12), transparent 60%);
-}
-.quiz-section::after {
-  left: -100px; bottom: -120px;
-  width: 460px; height: 460px;
-  background: radial-gradient(ellipse at center, rgba(200,85,61,0.10), transparent 60%);
-  filter: blur(14px);
-}
-
-/* header */
-.quiz-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  z-index: 1;
-}
-.title {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  font-size: clamp(2rem, 5vw, 3rem);
-  color: var(--accent);
-  margin: 0;
-  font-weight: 700;
-  text-shadow: 0 1px 0 rgba(255,255,255,.6);
-}
+/* .title { display: flex; align-items: center; gap: .6rem; font-family: 'TAN Headline', serif; font-size: clamp(2rem, 5vw, 3rem); color: var(--accent); margin: 0; font-weight: 700; text-shadow: 0 1px 0 rgba(255,255,255,.6); } */
 .icon { font-size: 1.1em; }
-.subtitle {
-  margin: .25rem 0 0;
-  color: var(--cyan);
-  font-size: 1.05rem;
-}
+/* .subtitle { margin: .25rem 0 0; color: var(--cyan); font-size: 1.05rem; font-weight: 400; } */
 
-/* progress */
-.progress-wrap { display: grid; gap: .4rem; justify-items: end; }
+.progress-wrap { display: grid; gap: .4rem; justify-items: center; }
 .progress-text { color: var(--muted); font-size: .95rem; }
-.progress-dots {
-  display: flex; gap: .4rem; align-items: center; justify-content: flex-end;
-}
-.dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  background: #e8e8e8; transition: background-color .3s ease, transform .3s ease;
-}
+.progress-dots { display: flex; gap: .4rem; align-items: center; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #e8e8e8; transition: background-color .3s, transform .3s; }
 .dot.active { background: var(--accent-2); transform: scale(1.1); }
 
-/* card */
-.quiz-card {
+.quiz-card { align-self: start; max-width: 880px; margin: 0 auto; background: #fff; border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.08); padding: 1.25rem; }
+
+.step { display: grid; gap: 1rem; }
+.step-title { font-family: 'TAN Headline', serif; font-size: 1.4rem; color: var(--accent); margin: .25rem 0 .2rem; text-align: center; }
+.step-sub { color: var(--muted); text-align: center; margin: -.5rem auto .25rem; }
+
+/* segmented */
+.segment{
+  display: inline-flex;
+  gap: .5rem;
+  padding: .4rem;
+  margin: .25rem auto 0;
+  background: #FFEDE5;
+  border: 1px solid #FFD9C8;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+}
+.seg-btn{
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #7A2C21;
+  font-weight: 800;
+  padding: .55rem .9rem;
+  border-radius: 999px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease, border-color .12s ease;
+}
+.seg-btn:hover{ transform: translateY(-1px); }
+.seg-btn.active{
+  background: #FFFFFF;
+  color: #C8553D;
+  border-color: rgba(200,85,61,.18);
+  box-shadow: 0 6px 14px rgba(200,85,61,.12);
+}
+
+/* ===== Sub-tabs (ITP / OTP / Zones) ===== */
+.subtabs{
+  display:flex;
+  justify-content:center;     /* center the group */
+  flex-wrap:wrap;
+  gap:.5rem;
+  margin:.6rem 0 .2rem;
+}
+
+.subtab{
+  appearance:none;
+  border:1px solid rgba(200,85,61,.18);
+  background:#fff;
+  color:#C8553D;
+  font-weight:800;
+  padding:.45rem .75rem;
+  border-radius:999px;
+  line-height:1;
+  cursor:pointer;
+  transition:transform .12s ease, background .12s ease, box-shadow .12s ease, border-color .12s ease, color .12s ease;
+}
+
+.subtab:hover{ transform:translateY(-1px); background:#FFF5F0; }
+.subtab.active{
+  background:#FFD5C2;               /* peach fill like mobile */
+  border-color:#FFD5C2;
+  color:#7A2C21;
+  box-shadow:0 6px 14px rgba(200,85,61,.12);
+}
+
+/* keyboard focus */
+.subtab:focus-visible{
+  outline:2px solid #F28F3B;
+  outline-offset:2px;
+  box-shadow:0 0 0 2px #fff, 0 0 0 4px #F28F3B;
+}
+
+
+/* search input */
+.search-input { display:flex; align-items:center; gap:.5rem; background:#fff; border:1px solid #E9E2DF; border-radius:12px; padding:.5rem .6rem; }
+.search-ico { opacity:.7; }
+.input { flex:1; border:0; outline:0; font-size:16px; background:transparent; }
+
+/* trays / grid */
+.selected-tray { display:flex; flex-wrap:wrap; gap:.5rem; }
+.sel-chip { background:#FFF1EA; border:1px solid rgba(200,85,61,.18); color:#C8553D; padding:.35rem .55rem; border-radius:999px; font-weight:700; cursor:pointer; }
+
+.grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:.6rem; }
+.tile { position:relative; display:flex; flex-direction:column; align-items:center; gap:.4rem; padding: .8rem .6rem; border:1px solid var(--border); border-radius:14px; background:#fff; cursor:pointer; }
+.tile.selected { background:#C8553D; border-color:#C8553D; box-shadow: 0 8px 18px rgba(200,85,61,.25); }
+.tile-ico { opacity:.8; }
+.tile-label { font-weight:800; color:#1F2937; }
+.tile.selected .tile-label, .tile.selected .tile-ico { color:#fff; }
+.check { position:absolute; top:8px; right:8px; font-size:.8rem; color:#fff; background:#7A2C21; width:20px; height:20px; display:grid; place-items:center; border-radius:999px; }
+
+.near-me, .other-city, .atl-wrap { display:grid; gap:.75rem; }
+.center { text-align:center; }
+
+/* footer */
+.footer-bar {
+  display:flex; align-items:center; justify-content:space-between;
+  background:#FFF9F6; border:1px solid #FFE1D6; border-radius:14px; padding:.6rem .7rem;
+}
+.footer-note { display:flex; align-items:center; gap:.4rem; color:#7A2C21; }
+.footer-cta { border:0; border-radius:12px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); color:#fff; font-weight:800; padding:.55rem .9rem; cursor:pointer; }
+.footer-cta:disabled { opacity:.55; cursor:not-allowed; }
+
+/* options */
+.options-wrap { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:.6rem; justify-self:center; }
+.vibe-step .options-wrap { grid-template-columns: repeat(2, minmax(0,1fr)); gap:.6rem .8rem; }
+@media (max-width: 360px) { .vibe-step .options-wrap { grid-template-columns:repeat(2,1fr); gap:.5rem .6rem; } }
+
+.chip { display:inline-flex; align-items:center; justify-content:center; padding:.7rem .9rem; border-radius:999px; border:1px solid rgba(200,85,61,.18); background:#fff; color:var(--accent); font-weight:500; transition:.15s; box-shadow: 0 2px 8px rgba(0,0,0,.04); cursor:pointer; }
+.chip:hover { transform: translateY(-1px); background:#FFF5F0; }
+.chip.selected { background: var(--accent); color:#fff; box-shadow: 0 8px 18px rgba(200,85,61,.25); }
+
+.actions { margin-top:.25rem; display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+.btn { padding:.7rem 1.1rem; border-radius:12px; border:1px solid var(--border); background:#fff; color:var(--accent); font-weight:600; cursor:pointer; transition:.15s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,.06); background:#FFF5F0; }
+.btn-accent { background: var(--accent-2); color:#fff; border-color:transparent; }
+.btn-accent:hover { background:#d9772f; }
+
+/* transitions */
+.fade-enter-active, .fade-leave-active { transition: opacity .28s ease, transform .28s ease; }
+.fade-enter-from, .fade-leave-to { opacity:0; transform: translateY(8px); }
+
+/* phone tweaks */
+@media (max-width: 430px) {
+  .quiz-section { min-height: 100svh; padding: .85rem .9rem calc(1rem + env(safe-area-inset-bottom)); gap:.5rem; }
+  .quiz-card {
   align-self: start;
-  height: auto;
-  z-index: 1;
-  max-width: 840px;
+  max-width: 880px;
+  width: 100%;            
   margin: 0 auto;
   background: #fff;
   border: 1px solid var(--border);
@@ -317,191 +605,7 @@ html { -webkit-text-size-adjust: 100%; }
   padding: 1.25rem;
 }
 
-/* step */
-.step { display: grid; gap: 1rem; }
-.step-title {
-  font-size: 1.4rem; 
-  color: var(--accent); 
-  margin: .25rem 0 .75rem;
-  text-align: center;
-  width: 100%;
-}
-
-/* option chips */
-.options-wrap {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: .6rem;
-  justify-self: center;
-}
-
-/* Exactly 2 columns on the "What's your vibe?" step */
-.vibe-step .options-wrap {
-  display: grid;                  /* already grid, but ensure */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .6rem .8rem;               /* row gap, column gap */
-  justify-items: stretch;         /* chips fill each column nicely */
-}
-
-/* Optional: keep 2 columns even on small phones */
-@media (max-width: 360px) {
-  .vibe-step .options-wrap {
-    grid-template-columns: repeat(2, 1fr);
-    gap: .5rem .6rem;
-  }
-}
-
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: .7rem .9rem;
-  border-radius: 999px;
-  border: 1px solid rgba(200,85,61,.18);
-  background: #fff;
-  color: var(--accent);
-  font-weight: 700;
-  transition: transform .15s ease, background .15s ease, box-shadow .15s ease, color .15s ease;
-  box-shadow: 0 2px 8px rgba(0,0,0,.04);
-}
-.chip:hover { transform: translateY(-1px); background: #FFF5F0; }
-.chip.selected {
-  background: var(--accent);
-  color: #fff;
-  box-shadow: 0 8px 18px rgba(200,85,61,.25);
-}
-
-/* actions */
-.actions {
-  margin-top: .25rem;
-  display: flex;
-  gap: .6rem;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-.btn {
-  padding: .7rem 1.1rem;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: #fff;
-  color: var(--accent);
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
-}
-.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,.06); background: #FFF5F0; }
-.btn-accent {
-  background: var(--accent-2);
-  color: #fff;
-  border-color: transparent;
-}
-.btn-accent:hover { background: #d9772f; }
-
-/* transitions */
-.fade-enter-active, .fade-leave-active { transition: opacity .28s ease, transform .28s ease; }
-.fade-enter-from, .fade-leave-to { opacity: 0; transform: translateY(8px); }
-
-/* ===== LOCATION ROW (the part that was clipping) ===== */
-.location-step { gap: .75rem; }
-
-/* Make input + button a reliable grid so they can’t overlap */
-.location-input-wrap {
-  display: grid;
-  grid-template-columns: 1fr max-content; /* input grows, button keeps size */
-  align-items: center;
-  gap: .6rem;
-}
-.location-input {
-  flex: 1;
-  padding: .8rem 1rem;
-  border-radius: 12px;
-  border: 1px solid #e8e1de;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,.04);
-  font-size: 16px;           /* 16px prevents iOS auto-zoom */
-}
-.location-step .btn {
-  white-space: nowrap;
-  height: 100%;
-  padding: .8rem 1.1rem;
-  min-width: 100px;          /* predictable size so it won’t get squeezed */
-  max-width: 124px;
-}
-
-/* Suggestions dropdown */
-.autocomplete-list {
-  list-style: none;
-  margin-top: .5rem;
-  max-width: 100%;
-  padding: .25rem;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 10px 24px rgba(0,0,0,.08);
-  max-height: 45vh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-.autocomplete-item {
-  padding: .6rem .7rem;
-  cursor: pointer;
-  border-radius: 8px;
-}
-.autocomplete-item:hover { background: #FFF5F0; }
-
-/* ===== Phone tweaks (actual devices) ===== */
-@media (max-width: 430px) {
-  /* Use the *small* viewport height so Safari chrome doesn’t steal space */
-  .quiz-section {
-    min-height: 100svh;
-    padding: .85rem .9rem calc(1rem + env(safe-area-inset-bottom));
-    gap: .5rem;
-  }
-
-  .quiz-header {
-    align-items: center;
-    text-align: center;
-    gap: .35rem;
-    margin-bottom: .2rem;
-  }
-  .title {
-    font-size: clamp(1.7rem, 6.2vw, 2.2rem);
-    line-height: 1.05;
-  }
-  .subtitle {
-    font-size: .95rem;
-    max-width: 30ch;
-    margin-inline: auto;
-  }
-
-  .progress-wrap { width: 100%; justify-items: center; }
-  .progress-text { font-size: .85rem; }
-  .progress-dots { gap: .3rem; }
-  .dot { width: 9px; height: 9px; }
-
-  .quiz-card {
-    margin-top: .2rem;
-    padding: .95rem;
-    width: min(94vw, 680px);
-    border-radius: 16px;
-    box-shadow: 0 8px 20px rgba(0,0,0,.06);
-    scroll-margin-top: 72px; /* avoids overlap with floating menu when jumping */
-  }
-
-  /* If the phone is very narrow, stack the button under the input */
-  @media (max-width: 380px) {
-    .location-input-wrap { grid-template-columns: 1fr; }
-    .location-step .btn { width: 100%; max-width: none; }
-  }
-
-  @media (max-width: 430px) {
-  .btn,
-  .btn-accent {
-    flex: 1;
-    max-width: 180px; /* keeps them from stretching too much */
-    text-align: center;
-  }
-}
+  .segment{ gap: .4rem; padding: .35rem; }
+  .seg-btn{ padding: .5rem .75rem; font-weight: 700; }
 }
 </style>

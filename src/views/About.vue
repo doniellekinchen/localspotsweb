@@ -125,7 +125,7 @@
           <details class="card">
             <summary>Can I suggest a place?</summary>
             <p>
-              Absolutely. Email <a href="mailto:info@wbitc.com">info@wbitc.com</a> or use the Contact page.
+              Absolutely. Email <a href="mailto:hello@webeinthecity.com">hello@webeinthecity.com</a> or use the Contact page.
             </p>
           </details>
         </div>
@@ -209,7 +209,7 @@ export default { name: 'AboutPage' }
 
 .title {
   margin: 0;
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: 'TAN Headline', serif;
   font-size: clamp(2.2rem, 5.5vw, 3.2rem);
   color: var(--accent);
   font-weight: 700;
@@ -224,14 +224,22 @@ export default { name: 'AboutPage' }
 }
 
 .subtitle {
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: 'Inter', sans-serif;
+  font-weight: 300;
 }
 
 .hero-ctas {
-  display: inline-flex; gap: .6rem; margin-top: 1.1rem; flex-wrap: wrap;
+  display: inline-flex;
+  gap: .6rem;
+  margin-top: 1.1rem;
+  flex-wrap: wrap;
 }
 .btn {
-  display: inline-flex; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: .8rem 1.1rem;
   border-radius: 12px;
   text-decoration: none;
@@ -267,7 +275,7 @@ export default { name: 'AboutPage' }
 }
 
 .h2 {
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: 'TAN Headline', serif;
   font-size: clamp(1.4rem, 3.6vw, 2rem);
   color: var(--accent);
   margin: 0 0 .6rem 0;
@@ -276,9 +284,15 @@ export default { name: 'AboutPage' }
 .center { text-align: center; }
 
 /* Story/checklist */
-.story p { margin: 0 0 .6rem 0; font-family: "Special Gothic Expanded One", sans-serif;}
+.story p {
+  margin: 0 0 .6rem 0;
+  font-family: "Inter", sans-serif;
+}
 .checklist { margin: .5rem 0 0; padding-left: 1.1rem; }
-.checklist li { margin: .25rem 0; font-family: "Special Gothic Expanded One", sans-serif;}
+.checklist li {
+  margin: .25rem 0;
+  font-family: "Inter", sans-serif;
+}
 
 /* Features */
 .feature-grid {
@@ -297,16 +311,19 @@ export default { name: 'AboutPage' }
   margin-bottom: .5rem;
 }
 .feature h3 {
-  margin: 0 0 .25rem 0; font-size: 1.05rem; color: var(--text);
+  margin: 0 0 .25rem 0;
+  font-size: 1.05rem;
+  color: var(--text);
+  font-family: 'TAN Headline', serif;
 }
-.feature p { margin: 0; color: var(--muted); }
-
-.feature h3, .feature p {
-  font-family: "Special Gothic Expanded One", sans-serif; /* unify */
+.feature p {
+  margin: 0;
+  color: var(--muted);
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
 }
 
-/* How it works */
-
+/* How it works – reset list styles */
 .steps,
 .steps ol,
 .steps-ol,
@@ -316,8 +333,6 @@ export default { name: 'AboutPage' }
   margin-left: 0;
   padding-left: 0;
 }
-
-/* Extra safety across browsers */
 .steps li::marker,
 .steps-ol li::marker {
   content: "";
@@ -327,20 +342,19 @@ export default { name: 'AboutPage' }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1.25rem;
-  justify-content: center;          /* centers the grid */
+  justify-content: center;
   margin: 0 auto;
-  max-width: 900px;                 /* keeps it from going full bleed */
+  max-width: 900px;
 }
-
 .step {
   background: #fff;
   border-radius: 18px;
   border: 1px solid var(--border);
   box-shadow: 0 6px 20px rgba(0,0,0,0.06);
   padding: 1rem;
-  text-align: center;               /* center text inside */
-  max-width: 260px;                 /* keeps cards tidy */
-  margin: 0 auto;                   /* ensures each card is centered */
+  text-align: center;
+  max-width: 260px;
+  margin: 0 auto;
 }
 .step-num {
   width: 34px; height: 34px; border-radius: 999px;
@@ -348,24 +362,102 @@ export default { name: 'AboutPage' }
   background: var(--apricot); color: var(--accent);
   font-weight: 900; border: 1px solid var(--border);
 }
-.step h4 { margin: 0 0 .25rem 0; }
-.step p { margin: 0; color: var(--muted); }
-
-.step h4, .step p {
-  font-family: "Special Gothic Expanded One", sans-serif;
+.step h4 {
+  margin: 0 0 .25rem 0;
+  font-family: "TAN Headline", sans-serif;
+}
+.step p {
+  margin: 0;
+  color: var(--muted);
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
 }
 
 /* FAQ */
 .faq {
-  display: grid; gap: 0.8rem; max-width: 900px; margin: 0 auto;
+  display: grid;
+  gap: 0.8rem;
+  max-width: 900px;
+  margin: 0 auto;
 }
 .faq details summary {
-  cursor: pointer; font-weight: 700; color: var(--text);
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text);
+  font-family: "TAN Headline", sans-serif;
 }
-.faq p { margin: .5rem 0 0 0; color: var(--muted); font-family: "Special Gothic Expanded One", sans-serif; }
-.faq a { color: var(--accent); font-weight: 700; }
+.faq p {
+  margin: .5rem 0 0 0;
+  color: var(--muted);
+  font-family: "Inter", sans-serif;
+}
+.faq a {
+  color: var(--accent);
+  font-weight: 700;
+}
 
 /* CTA */
 .cta-wrap { padding-bottom: 3rem; }
-.cta-card { text-align: center; font-family: "Special Gothic Expanded One", sans-serif; }
+.cta-card {
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+}
+
+/* ========== Mobile tweaks ========== */
+@media (max-width: 768px) {
+  .hero {
+    padding: 2.4rem 1.25rem 1.8rem;
+  }
+
+  .title {
+    font-size: 2.2rem;
+  }
+
+  .subtitle {
+    font-size: 0.96rem;
+  }
+
+  .hero-ctas {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-ctas .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .section {
+    padding: 1.25rem 1rem;
+  }
+
+  .card {
+    padding: 1rem 1rem;
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+    max-width: 100%;
+  }
+
+  .step {
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding-top: 2rem;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .hero-ctas .btn {
+    width: 100%;
+  }
+}
 </style>

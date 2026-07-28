@@ -5,6 +5,8 @@ import About from '../views/About.vue'
 import Contact from '../views/Contact.vue'
 import VibeMatch from '../views/VibeMatch.vue'
 import VibeMatchResults from '../views/VibeMatchResults.vue'
+// import SoloVibesHub from '../../SoloVibesHub.vue'
+
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -26,7 +28,29 @@ const routes = [
   { path: '/favorites', name: 'Favorites', component: () => import('../views/Favorites.vue') },
 
   // Optional: 404
-  // { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('../views/NotFound.vue') }
+  { path: '/privacypolicy', name: 'PrivacyPolicy', component: () => import('../views/PrivacyPolicy.vue') },
+  { path: '/termsofservice', name: 'TermsOfService', component: () => import('../views/TermsOfService.vue') },
+
+{
+  path: '/date-types/date-night',
+  name: 'DateNightHub',
+  component: () => import('../views/date-types/DateNightHub.vue'),
+},
+{
+    path: '/date-types/solo-vibes',
+    name: 'SoloVibesHub',
+    component: () => import('../views/date-types/SoloVibesHub.vue'),
+  },
+  {
+  path: '/date-types/friends-hangout',
+  name: 'FriendsHangoutHub',
+  component: () => import('../views/date-types/FriendsHangoutHub.vue'),
+},
+{
+  path: '/date-types/family-friendly',
+  name: 'FamilyFunHub',
+  component: () => import('../views/date-types/FamilyFunHub.vue'),
+}
 ]
 
 const router = createRouter({

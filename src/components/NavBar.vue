@@ -50,14 +50,17 @@
           <router-link to="/vibematch" class="nav-link" @click="closeNav">
             <span class="i">🎯</span> VibeMatch
           </router-link>
-          <router-link to="/favorites" class="nav-link" @click="closeNav">
+          <!-- <router-link to="/favorites" class="nav-link" @click="closeNav">
             <span class="i">💖</span> Favorites
-          </router-link>
+          </router-link> -->
           <router-link to="/about" class="nav-link" @click="closeNav">
             <span class="i">👋</span> About
           </router-link> 
           <router-link to="/contact" class="nav-link" @click="closeNav">
             <span class="i">✉️</span> Contact
+          </router-link>
+            <router-link to="/privacypolicy" class="nav-link" @click="closeNav">
+            <span class="i"></span> Privacy Policy
           </router-link>
         </nav>
 
@@ -116,7 +119,7 @@ export default {
 </script>
 
 <style scoped>
-/* ===== Tokens (match Home.vue vibe) ===== */
+
 :root {
   --bg1: #FFF9F6;
   --bg2: #FFEFE7;
@@ -131,11 +134,10 @@ export default {
 .nav-root,
 .drawer,
 .nav-link,
-.brand,
 .quick-title,
 .chip,
 .cta {
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 /* ===== Floating Action Button ===== */
@@ -208,7 +210,10 @@ export default {
 }
 .brand {
   display: inline-flex; align-items: center; gap: .5rem;
-  font-weight: 800; color: var(--accent); text-decoration: none;
+  font-family: 'TAN Headline', serif;
+  font-weight: 800; 
+  color: var(--accent); 
+  text-decoration: none;
   font-size: clamp(1.1rem, 2.5vw, 1.6rem);
 }
 .brand-badge {
@@ -239,7 +244,9 @@ export default {
   text-decoration: none;
   transition: background .15s ease, transform .1s ease;
   border: 1px solid transparent;
+  font-family: 'Inter', system-ui, sans-serif;
   font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 500;
 }
 .nav-link .i { width: 1.25rem; text-align: center; }
 .nav-link:hover {
@@ -251,7 +258,7 @@ export default {
   background: var(--apricot);
   color: var(--accent);
   border-color: var(--apricot);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* Quick picks */
@@ -259,7 +266,10 @@ export default {
   padding: 0.5rem 0.75rem 0.25rem;
 }
 .quick-title {
-  margin: 0 0 .5rem 0; font-weight: 800; color: var(--accent);
+  margin: 0 0 .5rem 0; 
+  font-family: 'TAN Headline', serif;
+  font-weight: 800; 
+  color: var(--accent);
   font-size: clamp(0.9rem, 1.8vw, 1.05rem);
 }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -269,7 +279,8 @@ export default {
   color: var(--accent);
   padding: .35rem .6rem;
   border-radius: 999px;
-  font-weight: 700;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
   font-size: clamp(0.8rem, 1.6vw, 0.95rem);
   cursor: pointer;
 }
@@ -287,7 +298,8 @@ export default {
   color: #fff; text-decoration: none;
   padding: .6rem .85rem; border-radius: 12px;
   box-shadow: 0 10px 20px rgba(200,85,61,0.22);
-  font-weight: 800;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
   font-size: clamp(0.95rem, 2vw, 1.1rem);
 }
 .cta-i { font-size: 1.1rem; }
@@ -297,4 +309,3 @@ export default {
   .fab { top: 1rem; left: 1rem; }
 }
 </style>
-

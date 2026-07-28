@@ -14,11 +14,24 @@ export default {
   }
 }
 </script>
-<!-- 
+
 <style scoped>
 .vibematch-page {
-  padding: 2rem;
-  max-width: 500px;
-  margin: auto;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #FFF9F6, #FFEFE7);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 1.5rem 1rem 3rem;
+  /* max-width: 600px;
+  margin: 0 auto; */
 }
-</style> -->
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .vibematch-page {
+    padding: 1rem;
+    max-width: 100%;
+  }
+}
+</style>
