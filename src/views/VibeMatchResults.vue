@@ -472,7 +472,8 @@ export default {
 
       // done
       this.loading = false;
-      this.$nextTick(() => this.refreshMapMarkers());
+      // Init the map only after loading=false has rendered the #map container.
+      this.$nextTick(() => this.initMap());
     } catch (err) {
       console.error('🚨 Data load failed:', err);
       this.loading = false;
@@ -480,7 +481,8 @@ export default {
   },
 
   mounted() {
-    this.$nextTick(() => { this.initMap(); });
+    // Map init happens after data loads (see created()); the #map container
+    // does not exist while loading is true.
     document.addEventListener('click', this.onDocClick);
     window.addEventListener('resize', this.repositionMenu);
     window.addEventListener('scroll', this.repositionMenu, true);
@@ -689,13 +691,29 @@ export default {
     },
 
     // --- Map ---
+    // True when at least one displayed result has usable coordinates.
+    hasResultCoords() {
+      return this.displayedResults.some((item) => {
+        const lat = parseFloat(item.latitude);
+        const lon = parseFloat(item.longitude);
+        return Number.isFinite(lat) && Number.isFinite(lon);
+      });
+    },
     initMap() {
+      // Container must be in the DOM (only rendered once loading is false).
+      const container = document.getElementById('map');
+      if (!container) return;
+      // Don't re-create an existing map.
+      if (this.map) return;
+      // Skip map entirely when no results have coordinates to plot.
+      if (!this.hasResultCoords()) return;
+
       const hasUserCoord = this.userLat !== null && this.userLon !== null;
       const center = hasUserCoord ? [this.userLon, this.userLat] : [-84.388, 33.749];
       const zoom   = hasUserCoord ? 12 : 11;
 
       this.map = new mapboxgl.Map({
-        container: 'map',
+        container,
         style: 'mapbox://styles/mapbox/streets-v11',
         center,
         zoom,

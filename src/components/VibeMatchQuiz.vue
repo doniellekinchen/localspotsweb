@@ -134,7 +134,7 @@
 
         <!-- ============ STEPS 1..: QUESTIONS ============ -->
         <div
-          v-else
+          v-else-if="currentQuestion"
           key="q"
           :class="['step', { 'vibe-step': step === vibeStep, 'budget-step': step === budgetStep }]"
         >
