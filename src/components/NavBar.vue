@@ -50,18 +50,25 @@
           <router-link to="/vibematch" class="nav-link" @click="closeNav">
             <span class="i">🎯</span> VibeMatch
           </router-link>
-          <!-- <router-link to="/favorites" class="nav-link" @click="closeNav">
-            <span class="i">💖</span> Favorites
-          </router-link> -->
+          <router-link to="/favorites" class="nav-link" @click="closeNav">
+            <span class="i">💖</span> Saved
+          </router-link>
           <router-link to="/about" class="nav-link" @click="closeNav">
             <span class="i">👋</span> About
-          </router-link> 
+          </router-link>
           <router-link to="/contact" class="nav-link" @click="closeNav">
             <span class="i">✉️</span> Contact
           </router-link>
             <router-link to="/privacypolicy" class="nav-link" @click="closeNav">
             <span class="i"></span> Privacy Policy
           </router-link>
+
+          <router-link v-if="!user" to="/signin" class="nav-link" @click="closeNav">
+            <span class="i">🔑</span> Sign in
+          </router-link>
+          <button v-else type="button" class="nav-link nav-link-btn" @click="handleSignOut">
+            <span class="i">👤</span> Sign out<template v-if="userName"> ({{ userName }})</template>
+          </button>
         </nav>
 
         <!-- Quick actions / chips -->
@@ -86,10 +93,23 @@
 </template>
 
 <script>
+import { useAuth } from '../composables/useAuth';
+
 export default {
   name: 'FloatingNavbar',
+  setup() {
+    const { user, signOut } = useAuth();
+    return { user, signOut };
+  },
   data() {
     return { showNav: false };
+  },
+  computed: {
+    userName() {
+      const u = this.user;
+      if (!u) return '';
+      return u.user_metadata?.display_name || (u.email ? u.email.split('@')[0] : '');
+    }
   },
   watch: {
     // Close drawer on route change
@@ -110,6 +130,11 @@ export default {
     toggleNav() { this.showNav = !this.showNav; },
     closeNav() { this.showNav = false; },
     onKey(e) { if (e.key === 'Escape') this.closeNav(); },
+    async handleSignOut() {
+      await this.signOut();
+      this.closeNav();
+      if (this.$route.path !== '/') this.$router.push('/');
+    },
     goQuick(filter, value) {
       this.$router.push({ name: 'CategoryDirectory', query: { filter, value } });
       this.closeNav();
@@ -249,6 +274,13 @@ export default {
   font-weight: 500;
 }
 .nav-link .i { width: 1.25rem; text-align: center; }
+.nav-link-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
 .nav-link:hover {
   background: #FFF5F0;
   border-color: var(--border);

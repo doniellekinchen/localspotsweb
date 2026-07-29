@@ -24,7 +24,10 @@ const routes = [
   // Listing details (you link by name with params: { id })
   { path: '/listing/:id', name: 'ListingDetails', component: () => import('../views/ListingDetails.vue') },
 
-  // Favorites (no auth)
+  // Auth (email + password)
+  { path: '/signin', name: 'Auth', component: () => import('../views/Auth.vue') },
+
+  // Saved matches (requires sign-in; view handles the signed-out state)
   { path: '/favorites', name: 'Favorites', component: () => import('../views/Favorites.vue') },
 
   // Optional: 404

@@ -13,7 +13,7 @@
           <div class="link-group">
             <h4>Explore</h4>
             <router-link to="/explore">Browse All</router-link>
-            <!-- <router-link to="/favorites">Favorites</router-link> -->
+            <router-link to="/favorites">Saved</router-link>
             <router-link to="/vibematch">VibeMatch Quiz</router-link>
           </div>
 

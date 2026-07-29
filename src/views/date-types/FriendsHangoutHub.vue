@@ -118,7 +118,7 @@
 
           <div v-if="!highlights.length" class="empty-enhanced" role="status" aria-live="polite">
             <h3>No results found</h3>
-            <p>Try clearing filters, switch indoor/outdoor, or add "friends" to the dateType/tags in your DB.</p>
+            <p>Try clearing filters or switching indoor/outdoor — more spots are added regularly.</p>
             <div class="empty-ctas">
               <router-link class="cta-btn" to="/vibematch">Start VibeMatch →</router-link>
               <button class="secondary" @click="clearFilters" type="button">Clear filters</button>

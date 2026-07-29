@@ -127,6 +127,15 @@
                     </div>
                   </div>
                 </router-link>
+                <button
+                  class="save-btn"
+                  :class="{ saved: isSaved(item.id) }"
+                  @click.stop.prevent="onSave(item.id)"
+                  :title="isSaved(item.id) ? 'Remove from saved' : 'Save this spot'"
+                  :aria-pressed="isSaved(item.id) ? 'true' : 'false'"
+                >
+                  {{ isSaved(item.id) ? '♥' : '♡' }}
+                </button>
               </div>
             </div>
           </section>
@@ -143,6 +152,7 @@
 <script>
 import { supabase } from '../supabase';
 import mapboxgl from 'mapbox-gl';
+import { useSavedMatches } from '../composables/useSavedMatches';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -150,6 +160,10 @@ const BUCKET = 'locations_img';
 
 export default {
   name: 'VibeMatchResults',
+  setup() {
+    const { isSaved, toggle } = useSavedMatches();
+    return { isSaved, toggleSaved: toggle };
+  },
   data() {
     return {
       filteredResults: [],
@@ -473,6 +487,14 @@ export default {
 
 
   methods: {
+    /* ======= Save match ======= */
+    async onSave(id) {
+      const res = await this.toggleSaved(id);
+      if (res && res.needsAuth) {
+        this.$router.push({ name: 'Auth', query: { redirect: this.$route.fullPath } });
+      }
+    },
+
     /* ======= Menu (teleported) ======= */
     toggleMenu() { if (!this.shareEnabled) return; if (this.filteredResults.length) { this.menuOpen = !this.menuOpen; if (this.menuOpen) this.repositionMenu(); } },
     closeMenu() { this.menuOpen = false; },
@@ -802,6 +824,17 @@ export default {
 
 /* Card sizing & visuals (kept similar to original) */
 .card-wrapper { position: relative; }
+.save-btn {
+  position: absolute; top: 8px; left: 8px;
+  width: 34px; height: 34px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.92); color: var(--accent);
+  border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  font-size: 1.1rem; line-height: 1; cursor: pointer; z-index: 2;
+  transition: transform .12s ease, background .12s ease;
+}
+.save-btn:hover { transform: translateY(-1px); background: #fff; }
+.save-btn.saved { background: var(--accent); color: #fff; border-color: var(--accent); }
 .card {
   display: grid;
   grid-template-rows: auto 1fr;

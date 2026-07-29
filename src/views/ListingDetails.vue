@@ -2,6 +2,18 @@
   <div class="listing-details">
     <!-- HERO -->
     <div class="hero" :style="{ backgroundImage: `url(${listing.photos?.[0] || placeholderImage})` }">
+      <!-- Save to your account -->
+      <button
+        class="floating-fav"
+        :class="{ saved: isSaved($route.params.id) }"
+        :disabled="!listingLoaded"
+        @click="onSave"
+        :title="isSaved($route.params.id) ? 'Remove from saved' : 'Save this place'"
+        :aria-pressed="isSaved($route.params.id) ? 'true' : 'false'"
+      >
+        {{ isSaved($route.params.id) ? '♥ Saved' : '♡ Save' }}
+      </button>
+
       <!-- Floating Save/Share (replaces favorite) -->
       <div v-if="shareEnabled" class="floating-actions">
         <button
@@ -232,6 +244,7 @@ import mapboxgl from 'mapbox-gl';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import 'swiper/swiper-bundle.css';
 import { getCoordinates } from '../utils/mapbox';
+import { useSavedMatches } from '../composables/useSavedMatches';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -240,6 +253,11 @@ const BUCKET = 'locations_img';
 export default {
   name: 'ListingDetails',
   components: { Swiper, SwiperSlide },
+
+  setup() {
+    const { isSaved, toggle } = useSavedMatches();
+    return { isSaved, toggleSaved: toggle };
+  },
 
   data() {
     return {
@@ -373,6 +391,15 @@ beforeUnmount() {
   },
 
   methods: {
+  /* ======= Save to account ======= */
+  async onSave() {
+    const id = this.$route.params.id;
+    const res = await this.toggleSaved(id);
+    if (res && res.needsAuth) {
+      this.$router.push({ name: 'Auth', query: { redirect: this.$route.fullPath } });
+    }
+  },
+
   /* ======= Teleported menu ======= */
   toggleMenu() {
     if (!this.shareEnabled) return;
@@ -641,6 +668,20 @@ beforeUnmount() {
 .hero-price { margin-top: .25rem; font-size: 1.1rem; font-weight: 600; color: var(--apricot); }
 .hero-tags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .5rem; }
 .hero-tags .address { font-family: "Inter", sans-serif; font-weight: 400; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.25); padding: .3rem .6rem; border-radius: 999px; font-size: .9rem; backdrop-filter: blur(6px); color: #fff; }
+
+/* Save-to-account button (top-left, always available) */
+.floating-fav{
+  position:absolute; top:1rem; left:1rem; z-index:3;
+  display:inline-flex; align-items:center; gap:.35rem;
+  background:#fff; color:var(--accent);
+  border:1px solid var(--border); border-radius:999px;
+  padding:.55rem .9rem; font-weight:800; font-size:.95rem; cursor:pointer;
+  box-shadow:0 10px 24px rgba(0,0,0,.25);
+  transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.floating-fav:hover{ transform:translateY(-1px); background:var(--apricot); }
+.floating-fav.saved{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.floating-fav[disabled]{ opacity:.6; cursor:not-allowed; }
 
 /* Buttons wrapper so they never overlap */
 .floating-actions{

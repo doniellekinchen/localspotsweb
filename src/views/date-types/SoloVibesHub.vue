@@ -64,7 +64,7 @@
         </router-link>
 
         <p v-if="!highlights.length && !loading" class="empty-msg">
-          No solo picks found yet. Add “Solo” to your dateType or tags in Supabase.
+          No solo picks match your filters yet. Try switching indoor/outdoor or clearing a filter.
         </p>
       </div>
     </section>
@@ -138,7 +138,7 @@
         </router-link>
 
         <p v-if="!moreIdeas.length && !loading" class="empty-msg">
-          No extra solo ideas yet. Try adding “solo” or “self care” to tags in the DB.
+          No extra solo ideas right now — check back soon as we add more spots.
         </p>
       </div>
     </section>
