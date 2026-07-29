@@ -398,7 +398,7 @@ export default {
       return [trimmed];
     },
     cardKey(item) {
-      return item?.id ?? item?.slug ?? item?.name;
+      return item?.id ?? item?.slug ?? item?.name ?? ([item?.city, item?.address].filter(Boolean).join('|') || 'card');
     },
     shuffle(arr) {
       const a = arr.slice();

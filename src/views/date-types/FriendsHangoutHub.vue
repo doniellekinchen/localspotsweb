@@ -282,7 +282,7 @@ export default {
     },
 
     cardKey(item) {
-      return String(item?.id ?? item?.slug ?? item?.name ?? Math.random().toString(36).slice(2, 9));
+      return String(item?.id ?? item?.slug ?? item?.name ?? ([item?.city, item?.address].filter(Boolean).join('|') || 'card'));
     },
 
     detailsLink(item) {

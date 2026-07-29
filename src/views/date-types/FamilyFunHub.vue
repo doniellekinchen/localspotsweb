@@ -246,7 +246,7 @@ export default {
 
     // key generator
     cardKey(item) {
-      return item?.id || item?.slug || item?.name || Math.random().toString(36).slice(2, 9);
+      return item?.id || item?.slug || item?.name || ([item?.city, item?.address].filter(Boolean).join('|') || 'card');
     },
 
     detailsLink(item) {

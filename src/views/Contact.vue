@@ -12,27 +12,12 @@
     <!-- Contact Card -->
     <section class="contact-card">
       <p class="email-text">
-        Drop us a note anytime at
-        <a href="mailto:hello@webeinthecity.com" class="email-link">
-          hello@webeinthecity.com
-        </a>
+        Have a suggestion or spotted a cool spot? Email us — we read every message.
       </p>
 
-      <div class="divider">or</div>
-
-      <!-- Contact Form -->
-      <form class="contact-form">
-        <div class="form-group">
-          <input type="text" placeholder="Your Name" required />
-        </div>
-        <div class="form-group">
-          <input type="email" placeholder="Your Email" required />
-        </div>
-        <div class="form-group">
-          <textarea placeholder="Your Message" rows="4" required></textarea>
-        </div>
-        <button type="submit" class="submit-btn">Send Message</button>
-      </form>
+      <a href="mailto:hello@webeinthecity.com" class="submit-btn email-cta">
+        ✉️ hello@webeinthecity.com
+      </a>
     </section>
   </div>
 </template>
@@ -175,6 +160,10 @@ export default {
 .submit-btn:hover {
   background: var(--accent-2);
   transform: translateY(-2px);
+}
+.email-cta {
+  display: inline-block;
+  text-decoration: none;
 }
 
 /* ===== RESPONSIVE ===== */
