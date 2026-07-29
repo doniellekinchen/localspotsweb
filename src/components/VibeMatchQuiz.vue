@@ -40,7 +40,7 @@
           <!-- NEAR ME -->
           <div v-if="locMode==='near'" class="near-me">
             <p class="muted center">We’ll find great spots nearby using your location.</p>
-            <button class="btn btn-accent" @click="useMyLocation" :disabled="busy">{{ busy ? 'Getting location…' : 'Use my location →' }}</button>
+            <button class="btn btn-primary" @click="useMyLocation" :disabled="busy">{{ busy ? 'Getting location…' : 'Use my location →' }}</button>
           </div>
 
           <!-- OTHER CITY -->
@@ -54,7 +54,7 @@
                 @keyup.enter="submitOtherCity"
               />
             </div>
-            <button class="btn btn-accent" @click="submitOtherCity">Next →</button>
+            <button class="btn btn-primary" @click="submitOtherCity">Next →</button>
           </div>
 
           <!-- ATLANTA METRO -->
@@ -125,7 +125,7 @@
                 <span>📌</span>
                 <strong>{{ selectedCountText }}</strong>
               </div>
-              <button class="footer-cta" :disabled="!selectedAreas.length" @click="submitAtlantaMetro">
+              <button class="btn btn-primary" :disabled="!selectedAreas.length" @click="submitAtlantaMetro">
                 Continue →
               </button>
             </div>
@@ -152,8 +152,8 @@
           </div>
 
           <div class="actions" v-if="step === vibeStep || step === budgetStep">
-            <button class="btn" @click="step = Math.max(0, step - 1)">← Back</button>
-            <button class="btn btn-accent" @click="submitMultiSelect">Next →</button>
+            <button class="btn btn-secondary" @click="step = Math.max(0, step - 1)">← Back</button>
+            <button class="btn btn-primary" @click="submitMultiSelect">Next →</button>
           </div>
         </div>
       </transition>
@@ -568,8 +568,7 @@ html { -webkit-text-size-adjust: 100%; }
   background:var(--color-surface); border:1px solid #FFE1D6; border-radius:14px; padding:.6rem .7rem;
 }
 .footer-note { display:flex; align-items:center; gap:.4rem; color:var(--color-accent-dark); }
-.footer-cta { border:0; border-radius:12px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); color:var(--color-white); font-weight:800; padding:.55rem .9rem; cursor:pointer; }
-.footer-cta:disabled { opacity:.55; cursor:not-allowed; }
+/* Primary/secondary buttons use the global .btn system (style.css). */
 
 /* options */
 .options-wrap { display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:.6rem; justify-self:center; }
@@ -581,10 +580,6 @@ html { -webkit-text-size-adjust: 100%; }
 .chip.selected { background: var(--accent); color:var(--color-white); box-shadow: 0 8px 18px rgba(200,85,61,.25); }
 
 .actions { margin-top:.25rem; display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
-.btn { padding:.7rem 1.1rem; border-radius:12px; border:1px solid var(--border); background:var(--color-white); color:var(--accent); font-weight:600; cursor:pointer; transition:.15s; }
-.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,.06); background:#FFF5F0; }
-.btn-accent { background: var(--accent-2); color:var(--color-white); border-color:transparent; }
-.btn-accent:hover { background:#d9772f; }
 
 /* transitions */
 .fade-enter-active, .fade-leave-active { transition: opacity .28s ease, transform .28s ease; }
