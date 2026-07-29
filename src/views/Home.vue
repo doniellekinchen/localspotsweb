@@ -2,18 +2,8 @@
   <div class="homepage">
     <!-- Hero Section with Enhanced VibeMatch Focus -->
     <section id="vibematch" class="hero-section fade-in">
-      <div class="video-wrapper">
-        <video
-          v-for="(video, index) in videos"
-          :key="index"
-          :src="video"
-          autoplay
-          muted
-          loop
-          playsinline
-          class="bg-video"
-          :class="{ active: index === videoIndex }"
-        ></video>
+      <div class="hero-media">
+        <img class="hero-poster" :src="heroPoster" alt="" aria-hidden="true" fetchpriority="high" />
         <div class="gradient-overlay"></div>
       </div>
 
@@ -173,21 +163,15 @@ export default {
   components: { WeatherPicks, TrendingByBudget },
   data() {
     return {
-      videoIndex: 0,
-      videos: [
-        '/videos/fun1.mp4',
-        '/videos/fun2.mp4',
-        '/videos/fun3.mp4',
-        '/videos/fun4.mp4',
-        '/videos/fun5.mp4'
-      ],
+      // Static hero poster (replaced the ~247 MB autoplay video carousel).
+      // Swap to a compressed hero image later if desired; see MEDIA-OPTIMIZATION.md.
+      heroPoster: '/atlskyline.jpg',
       featured: [],
       weatherListings: [],
       trendingListings: [],
       weather: { isSunny: true, isRain: false },
       placeholderImage: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
       cityStats: { totalSpots: 0, newThisWeek: 0, trendingNow: 0, lastUpdated: '' },
-      _rotationTimer: null,
       componentsReady: true // defensive flag (set false if imports fail)
     };
   },
@@ -243,10 +227,6 @@ export default {
       document
         .getElementById('weather')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
-
-    rotateVideo() {
-      this.videoIndex = (this.videoIndex + 1) % this.videos.length;
     },
 
     // DATA: Featured + Trending
@@ -396,9 +376,6 @@ export default {
   },
 
   mounted() {
-    // rotate hero videos
-    this._rotationTimer = setInterval(this.rotateVideo, 8000);
-
     // fetch data but don't block rendering if something fails
     this.fetchFeatured().catch((e) => console.error('fetchFeatured top:', e));
     this.fetchWeatherListings().catch((e) => console.error('fetchWeatherListings top:', e));
@@ -422,10 +399,6 @@ export default {
         console.error('Observer error', e);
       }
     });
-  },
-
-  beforeUnmount() {
-    if (this._rotationTimer) clearInterval(this._rotationTimer);
   }
 };
 </script>
@@ -451,24 +424,19 @@ export default {
   align-items: center;
   justify-content: center;
 }
-.video-wrapper {
+.hero-media {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 0;
 }
-.bg-video {
+.hero-poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 1.5s ease-in-out;
-}
-.bg-video.active {
-  opacity: 1;
 }
 .gradient-overlay {
   position: absolute;
@@ -934,7 +902,7 @@ export default {
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .bg-video,
+  .hero-poster,
   .fade-in,
   .primary-cta,
   .category-card {

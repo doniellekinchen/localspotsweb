@@ -8,5 +8,7 @@ Out-of-scope items noticed during the v1 freeze engagement. **Not built** — lo
 - Matcher scoring/ranking (stays boolean filtering).
 
 ## Noticed but not addressed (scope frozen)
+- **`Explore.vue` heroImageMap uses `public/xxx.jpg` paths** (e.g. `public/romantic.jpg`). Under Vite, `public/` assets are served from the root (`/romantic.jpg`), so these 404 and fall back to a gradient. One-word fix (`public/` → `/`) but not in any listed phase. Blocks the Phase 3 hero-JPG compression from having visible effect until fixed.
+- **`WeatherPicks.vue` placeholder `public/placeholder-200x120.png`** — same wrong-`public/`-path issue.
 - **Bundle size warning**: `dist/assets/index-*.js` is ~1.9 MB (542 KB gzip); build warns chunks exceed 500 kB. Driven largely by `mapbox-gl` and `html2canvas` in the main chunk. Fix would be route-level code-splitting / `manualChunks`. Verbatim warning:
   > (!) Some chunks are larger than 500 kB after minification. Consider: Using dynamic import() to code-split the application; Use build.rollupOptions.output.manualChunks to improve chunking; Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
