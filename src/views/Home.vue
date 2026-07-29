@@ -31,6 +31,7 @@
             <span class="cta-arrow">→</span>
           </button>
           <p class="cta-subtext">Takes less than 2 minutes</p>
+          <InstallPrompt />
         </div>
 
         <div class="scroll-indicator" @click="scrollToWeather">
@@ -157,10 +158,11 @@ import { supabase } from '../supabase';
 // lazy import: will throw only if file missing
 import WeatherPicks from '../components/WeatherPicks.vue';
 import TrendingByBudget from '../components/TrendingByBudget.vue';
+import InstallPrompt from '../components/InstallPrompt.vue';
 
 export default {
   name: 'HomePage',
-  components: { WeatherPicks, TrendingByBudget },
+  components: { WeatherPicks, TrendingByBudget, InstallPrompt },
   data() {
     return {
       // Static hero poster (replaced the ~247 MB autoplay video carousel).
