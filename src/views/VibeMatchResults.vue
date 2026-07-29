@@ -108,66 +108,50 @@
             </h2>
 
             <div class="result-grid">
-              <div v-for="item in group" :key="item.id" class="card-wrapper">
-                <router-link class="card" :to="{ name: 'ListingDetails', params: { id: item.id } }">
-                  <div class="media">
-                    <img :src="item.image || placeholderImage" :alt="item.name || 'Place image'" loading="lazy" decoding="async" />
-                    <span class="badge price" v-if="item.price">{{ item.price }}</span>
-                  </div>
+              <VenueCard
+                v-for="item in group"
+                :key="item.id"
+                :venue="item"
+                :to="{ name: 'ListingDetails', params: { id: item.id } }"
+                show-save
+                show-description
+                :show-type="false"
+                :saved="isSaved(item.id)"
+                @save="onSave"
+              />
 
-                  <div class="content">
-                    <h3 class="name" :title="item.name">{{ item.name }}</h3>
-                    <p class="meta">{{ vibesText(item) }}</p>
-                    <p class="description" :title="(item.description || 'No description available.')">
-                      {{ item.description || 'No description available.' }}
-                    </p>
-
-                    <div class="ai-tags" v-if="(item.aiTags && item.aiTags.length)">
-                      <span class="chip" v-for="tag in item.aiTags" :key="tag">🧠 {{ tag }}</span>
-                    </div>
-                  </div>
-                </router-link>
-                <button
-                  class="save-btn"
-                  :class="{ saved: isSaved(item.id) }"
-                  @click.stop.prevent="onSave(item.id)"
-                  :title="isSaved(item.id) ? 'Remove from saved' : 'Save this spot'"
-                  :aria-pressed="isSaved(item.id) ? 'true' : 'false'"
-                >
-                  {{ isSaved(item.id) ? '♥' : '♡' }}
-                </button>
-              </div>
+              <!-- Premium teaser: a locked sibling of the venue card, same cell size -->
+              <button
+                v-if="extraCountFor(type) > 0"
+                type="button"
+                class="premium-teaser"
+                @click="openPremiumModal"
+                :aria-label="`See ${extraCountFor(type)} more ${extraCountFor(type) === 1 ? 'match' : 'matches'} with Premium`"
+              >
+                <div class="premium-teaser__media">
+                  <div class="premium-teaser__skeleton" aria-hidden="true"></div>
+                  <div class="premium-teaser__lock"><span>🔒</span></div>
+                </div>
+                <div class="premium-teaser__body">
+                  <h3 class="premium-teaser__title">
+                    {{ extraCountFor(type) }} more {{ extraCountFor(type) === 1 ? 'match' : 'matches' }}
+                  </h3>
+                  <p class="premium-teaser__meta">Unlock this category with Premium</p>
+                </div>
+              </button>
             </div>
-
-            <!-- Premium teaser: locked preview of additional matches in this category -->
-            <button
-              v-if="extraCountFor(type) > 0"
-              type="button"
-              class="premium-teaser"
-              @click="openPremiumModal"
-              :aria-label="`See ${extraCountFor(type)} more ${extraCountFor(type) === 1 ? 'match' : 'matches'} with Premium`"
-            >
-              <div class="pt-skeleton" aria-hidden="true">
-                <span class="sk-thumb"></span>
-                <span class="sk-lines">
-                  <span class="sk-line"></span>
-                  <span class="sk-line short"></span>
-                </span>
-              </div>
-              <div class="pt-overlay">
-                <span class="pt-lock">🔒</span>
-                <span class="pt-text">
-                  <strong>{{ extraCountFor(type) }} more {{ extraCountFor(type) === 1 ? 'match' : 'matches' }}</strong>
-                  in this category with Premium
-                </span>
-              </div>
-            </button>
           </section>
         </template>
 
-        <div v-else class="no-results fade-in">
-          <p>No matches found. Try a different vibe or budget.</p>
-        </div>
+        <EmptyState
+          v-else
+          class="fade-in"
+          emoji="🔍"
+          title="No spots match yet"
+          message="Try a different vibe, a wider budget, or another area."
+          action-label="Adjust your vibe"
+          action-to="/vibematch"
+        />
       </div>
     </div>
 
@@ -203,6 +187,8 @@
 import { supabase } from '../supabase';
 import mapboxgl from 'mapbox-gl';
 import { useSavedMatches } from '../composables/useSavedMatches';
+import VenueCard from '../components/VenueCard.vue';
+import EmptyState from '../components/EmptyState.vue';
 
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -216,6 +202,7 @@ const PREMIUM_WAITLIST_URL = '';
 
 export default {
   name: 'VibeMatchResults',
+  components: { VenueCard, EmptyState },
   setup() {
     const { isSaved, toggle } = useSavedMatches();
     return { isSaved, toggleSaved: toggle };
@@ -354,10 +341,9 @@ export default {
 
         return {
           ...item,
-          // for cards
-          image: urls[0] || this.placeholderImage,
-          // optional: keep all for consistency with other views
-          photos: urls.length ? urls : [this.placeholderImage],
+          // null when there's no real photo → VenueCard shows the branded fallback
+          image: urls[0] || null,
+          photos: urls,
         };
       });
 
@@ -910,94 +896,38 @@ export default {
   align-items: start;
 }
 
-/* Card sizing & visuals (kept similar to original) */
-.card-wrapper { position: relative; }
-.save-btn {
-  position: absolute; top: 8px; left: 8px;
-  width: 34px; height: 34px; border-radius: 999px;
-  display: grid; place-items: center;
-  background: rgba(255,255,255,.92); color: var(--accent);
-  border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,.12);
-  font-size: 1.1rem; line-height: 1; cursor: pointer; z-index: 2;
-  transition: transform .12s ease, background .12s ease;
-}
-.save-btn:hover { transform: translateY(-1px); background: var(--color-white); }
-.save-btn.saved { background: var(--accent); color: var(--color-white); border-color: var(--accent); }
-.card {
+/* ===== Premium teaser — a locked sibling of VenueCard (same cell size) ===== */
+.premium-teaser {
   display: grid;
   grid-template-rows: auto 1fr;
   background: var(--color-white);
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  box-shadow: 0 6px 18px rgba(0,0,0,.08);
-  text-decoration: none;
-  color: inherit;
-  overflow: hidden;
-  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-}
-.card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,.12); border-color: rgba(200,85,61,.25); }
-
-.media { position: relative; height: 150px; background: #f5f5f5; }
-.card img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1); transition: transform .35s ease; }
-.card:hover img { transform: scale(1.03); }
-.media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgba(0,0,0,.75)); opacity: 0; transition: opacity .25s ease; }
-.card:hover .media::after { opacity: .18; }
-
-.badge { position: absolute; padding: .32rem .56rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: var(--color-white); color: var(--accent); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-.badge.price { bottom: 10px; right: 10px; }
-
-.content { padding: .7rem .85rem .9rem; }
-.name {
-  font-family: 'TAN Headline', system-ui, sans-serif;
-  font-size: 1.02rem;
-  margin: 0 0 .25rem;
-  color: var(--text);
-  font-weight: 600;
-  line-height: 1.18;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  white-space: normal;
-}
-.meta { margin: 0 0 .45rem; color: var(--muted); font-size: .92rem; }
-.description { margin: 0; color: var(--muted-2); font-size: .92rem; }
-
-/* AI tags */
-.ai-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
-.chip { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem; background: var(--chip-bg); color: var(--accent); border-radius: 999px; font-size: .78rem; font-weight: 500; border: 1px solid var(--border); }
-
-/* ===== Premium teaser card ===== */
-.premium-teaser {
-  position: relative;
-  width: 100%;
-  margin-top: .7rem;
-  border: 1px dashed rgba(200,85,61,.35);
-  border-radius: 12px;
-  background: var(--color-white);
-  padding: 0;
+  border: 1px dashed rgba(200, 85, 61, 0.35);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
   cursor: pointer;
   text-align: left;
-  min-height: 96px;
-  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  padding: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
-.premium-teaser:hover { transform: translateY(-2px); box-shadow: 0 10px 24px var(--color-border); border-color: rgba(200,85,61,.5); }
-/* blurred skeleton behind the lock overlay */
-.pt-skeleton { display: flex; gap: .7rem; padding: .7rem; filter: blur(3px); opacity: .7; }
-.sk-thumb { width: 64px; height: 64px; border-radius: 10px; background: linear-gradient(90deg,#f3e6e0,#f9efe9,#f3e6e0); flex: 0 0 auto; }
-.sk-lines { display: grid; gap: .5rem; align-content: center; flex: 1; }
-.sk-line { height: 12px; border-radius: 999px; background: linear-gradient(90deg,#f3e6e0,#f9efe9,#f3e6e0); }
-.sk-line.short { width: 55%; }
-.pt-overlay {
+.premium-teaser:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: rgba(200, 85, 61, 0.55); }
+.premium-teaser:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.premium-teaser__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.premium-teaser__skeleton {
   position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center; gap: .5rem;
-  background: linear-gradient(180deg, rgba(255,249,246,.55), rgba(255,239,231,.75));
-  color: var(--accent); text-align: center; padding: 0 .8rem;
+  background: var(--gradient-surface);
+  filter: blur(2px);
 }
-.pt-lock { font-size: 1.1rem; }
-.pt-text { font-size: .92rem; line-height: 1.25; }
-.pt-text strong { color: var(--accent); }
+.premium-teaser__lock {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  background: linear-gradient(180deg, rgba(255, 249, 246, 0.5), rgba(255, 239, 231, 0.72));
+  color: var(--color-accent); font-size: 1.5rem;
+}
+.premium-teaser__body { padding: var(--space-3) var(--space-4) var(--space-4); display: grid; gap: 0.25rem; }
+.premium-teaser__title { font-family: var(--font-display); font-size: var(--text-md); color: var(--color-accent); margin: 0; }
+.premium-teaser__meta { font-size: var(--text-sm); color: var(--color-muted); margin: 0; }
 
 /* ===== Premium modal ===== */
 .premium-backdrop {

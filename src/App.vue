@@ -81,31 +81,7 @@ body {
   gap: 1rem;
 }
 
-/* Global buttons you can reuse */
-.btn-primary,
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.2rem;
-  border-radius: 999px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-  text-decoration: none;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: var(--color-white);
-}
-
-.btn-secondary {
-  background: var(--color-white);
-  color: var(--accent);
-  border-color: var(--border);
-}
+/* Button system lives in style.css (.btn / .btn-primary / .btn-secondary / .btn-text). */
 
 /* ---------- Global mobile behavior ---------- */
 

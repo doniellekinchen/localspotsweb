@@ -13,7 +13,7 @@
       <div class="header-actions" v-if="user">
         <button
           v-if="shareEnabled"
-          class="btn"
+          class="btn btn-primary"
           @click="saveAsImage"
           :disabled="!listings.length"
         >
@@ -23,14 +23,14 @@
     </header>
 
     <!-- Signed out -->
-    <div v-if="!user" class="signed-out">
-      <p class="so-emoji">🔖</p>
-      <h2 class="so-title">Sign in to save your spots</h2>
-      <p class="so-sub">Create a free account to keep your favorite matches in one place.</p>
-      <router-link class="btn" :to="{ name: 'Auth', query: { redirect: '/favorites' } }">
-        Sign in / Create account
-      </router-link>
-    </div>
+    <EmptyState
+      v-if="!user"
+      emoji="🔖"
+      title="Sign in to save your spots"
+      message="Create a free account to keep your favorite matches in one place."
+      action-label="Sign in or create account"
+      :action-to="{ name: 'Auth', query: { redirect: '/favorites' } }"
+    />
 
     <!-- Loading -->
     <div v-else-if="loading" class="loading">
@@ -42,30 +42,27 @@
     <div v-else>
       <div v-if="listings.length" ref="captureArea" class="cards-wrap">
         <div class="result-grid">
-          <div v-for="item in listings" :key="item.id" class="card-wrapper">
-            <router-link
-              class="card"
-              :to="{ name: 'ListingDetails', params: { id: item.id } }"
-            >
-              <div class="media">
-                <img :src="firstPhoto(item)" :alt="item.name || 'Place image'" loading="lazy" decoding="async" />
-                <span class="badge price" v-if="item.price">{{ item.price }}</span>
-              </div>
-              <div class="content">
-                <h3 class="name">{{ item.name }}</h3>
-                <p class="meta">{{ vibesText(item) }}</p>
-                <p class="description">{{ item.description || 'No description available.' }}</p>
-              </div>
-            </router-link>
-            <button class="favorite-btn" @click.stop="removeItem(item.id)" title="Remove">✕</button>
-          </div>
+          <VenueCard
+            v-for="item in listings"
+            :key="item.id"
+            :venue="item"
+            :to="{ name: 'ListingDetails', params: { id: item.id } }"
+            show-save
+            show-description
+            :saved="true"
+            @save="removeItem"
+          />
         </div>
       </div>
 
-      <div v-else class="empty">
-        <p>No saved spots yet.</p>
-        <router-link class="btn" to="/explore">Browse spots</router-link>
-      </div>
+      <EmptyState
+        v-else
+        emoji="💛"
+        title="No saved spots yet"
+        message="Tap the heart on any spot to keep it here."
+        action-label="Browse spots"
+        action-to="/explore"
+      />
     </div>
   </section>
 </template>
@@ -74,11 +71,14 @@
 import { supabase } from '../supabase';
 import { useAuth } from '../composables/useAuth';
 import { useSavedMatches } from '../composables/useSavedMatches';
+import VenueCard from '../components/VenueCard.vue';
+import EmptyState from '../components/EmptyState.vue';
 
 const BUCKET = 'locations_img';
 
 export default {
   name: 'SavedMatches',
+  components: { VenueCard, EmptyState },
   setup() {
     const { user } = useAuth();
     const { savedIds, remove } = useSavedMatches();
@@ -154,7 +154,8 @@ export default {
         return {
           ...it,
           vibe: this.fixArray(it.vibe),
-          photos: urls.length ? urls : [this.placeholderImage],
+          // empty when no real photo → VenueCard shows the branded fallback
+          photos: urls,
         };
       });
       // Preserve saved order (most-recent first as returned by the composable).
@@ -162,14 +163,6 @@ export default {
       rows.sort((a, b) => (order.get(String(a.id)) ?? 0) - (order.get(String(b.id)) ?? 0));
       this.listings = rows;
       this.loading = false;
-    },
-    firstPhoto(item) {
-      return item.photos?.[0] || this.placeholderImage;
-    },
-    vibesText(item) {
-      const raw = item.vibe ?? item.vibes ?? '';
-      const arr = Array.isArray(raw) ? raw : String(raw).split(/[|,]\s*/).filter(Boolean);
-      return (arr.length ? arr : ['vibe unknown']).join(', ');
     },
     async removeItem(id) {
       // optimistic local removal; composable updates savedIds (source of truth)
@@ -207,81 +200,57 @@ export default {
 </script>
 
 <style scoped>
-/* Tokens to match Home.vue */
 .favorites-page {
-     
-    
-  
-  background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
+  background: var(--gradient-surface);
   min-height: 100vh;
-  padding: 2.2rem 1.5rem;
-  color: var(--text);
+  padding: var(--space-6) var(--space-5);
+  color: var(--color-ink);
 }
 
-.fav-header{
-  max-width:1200px;margin:0 auto 1rem;display:flex;gap:1rem;
-  align-items:flex-end;justify-content:space-between;flex-wrap:wrap;
+.fav-header {
+  max-width: 1200px;
+  margin: 0 auto var(--space-4);
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
 }
-.title{
-  display:flex;align-items:center;gap:.5rem;
-  font-size: clamp(2rem, 5vw, 3rem); color:var(--accent); margin:0; font-weight:700;
-  font-family: "TAN Headline", sans-serif;
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: clamp(2rem, 5vw, 3rem);
+  color: var(--color-accent);
+  margin: 0;
+  font-weight: 700;
+  font-family: var(--font-display);
 }
-.title-icon{font-size:1.1em}
-.subtitle{margin:.25rem 0 0 0;color:var(--color-teal);font-size:1.05rem; font-family: "Inter", sans-serif; font-weight: 300;}
+.title-icon { font-size: 1.1em; }
+.subtitle {
+  margin: var(--space-1) 0 0 0;
+  color: var(--color-teal);
+  font-size: var(--text-md);
+  font-family: var(--font-body);
+}
 
-.header-actions{display:flex;gap:.6rem;align-items:center}
-.btn{
-  display:inline-block;
-  background: linear-gradient(135deg, var(--accent2), var(--accent));
-  color:var(--color-white);border:none;border-radius:999px;padding:.6rem 1rem;
-  font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(242,143,59,.35);
-  transition: transform .15s ease, box-shadow .15s ease, opacity .2s;
-  font-family: "Inter", sans-serif; text-decoration:none;
-}
-.btn:hover{ transform: translateY(-1px); box-shadow:0 12px 28px rgba(242,143,59,.45); }
-.btn:disabled{opacity:.6;cursor:not-allowed}
+.header-actions { display: flex; gap: var(--space-2); align-items: center; }
 
-.loading{display:grid;place-items:center;gap:1rem;padding:2rem 0;}
-.spinner{
-  width:42px;height:42px;border:4px solid #eee;border-top-color:var(--accent);
-  border-radius:50%;animation:spin 1s linear infinite;
+.loading { display: grid; place-items: center; gap: var(--space-4); padding: var(--space-6) 0; }
+.spinner {
+  width: 42px;
+  height: 42px;
+  border: 4px solid var(--color-surface-2);
+  border-top-color: var(--color-accent);
+  border-radius: var(--radius-circle);
+  animation: spin 1s linear infinite;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spin { to { transform: rotate(360deg); } }
 
-/* Signed-out panel */
-.signed-out{ text-align:center; margin:3rem auto; max-width:460px; display:grid; gap:.6rem; justify-items:center; }
-.so-emoji{ font-size:2.5rem; margin:0; }
-.so-title{ font-family:"TAN Headline", sans-serif; color:var(--accent); margin:0; font-size:1.6rem; }
-.so-sub{ color:var(--muted); margin:0 0 .5rem; }
-
-.cards-wrap{max-width:1200px;margin:0 auto;padding: .5rem}
-.result-grid{
-  display:grid;
-  grid-template-columns: repeat( auto-fill, minmax(260px, 1fr) );
-  gap: 1rem;
+.cards-wrap { max-width: 1200px; margin: 0 auto; padding: var(--space-2); }
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
 }
-.card-wrapper{ position:relative; }
-.card{
-  display:grid;grid-template-rows:auto 1fr;background:var(--color-white);border-radius:16px;
-  overflow:hidden;text-decoration:none;color:inherit;
-  border:1px solid var(--border);
-  box-shadow:0 6px 18px rgba(0,0,0,.08);
-  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-}
-.card:hover{ transform: translateY(-3px); box-shadow:0 12px 24px rgba(0,0,0,.12); border-color: rgba(200,85,61,.25); }
-.media{ position:relative; aspect-ratio:16/9; background:#f5f5f5; }
-.card img{ width:100%; height:100%; object-fit:cover; display:block; }
-.badge{ position:absolute; padding:.34rem .6rem; border-radius:999px; font-size:.78rem; font-weight:800; background:var(--color-white); color:var(--accent); border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.08);}
-.badge.price{ bottom:10px; right:10px; }
-.content{ padding:.85rem .95rem 1rem; }
-.name{ font-size:1.12rem; margin:0 0 .25rem; font-weight:700; color:var(--text); line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family: "TAN Headline", sans-serif;}
-.meta{ font-size:.92rem; color:var(--color-muted); margin:0 0 .45rem; min-height:1.2em; font-family: "Inter", sans-serif;}
-.description{ font-size:.92rem;color:#4f4f4f;margin:0; font-family: "Inter", sans-serif; }
-.favorite-btn{
-  position:absolute; top:.6rem; right:.6rem; width:36px;height:36px;border-radius:999px;
-  background:var(--color-white);border:1px solid var(--border); cursor:pointer; display:grid;place-items:center;
-  box-shadow:0 2px 8px rgba(0,0,0,.1); font-weight:800; color:#c33;
-}
-.empty{ text-align:center; margin:3rem 0; display:grid; gap:1rem; }
 </style>
