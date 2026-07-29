@@ -107,13 +107,13 @@ export default {
 <style scoped>
 
 .terms-of-service {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --accent: #C8553D;
-  --accent-2: #F28F3B;
-  --text: #333;
-  --muted: #666;
-  --border: rgba(200, 85, 61, 0.14);
+  
+  
+  
+  
+  
+  
+  
 
   min-height: 100vh;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);

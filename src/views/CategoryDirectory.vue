@@ -249,16 +249,16 @@ export default {
 <style scoped>
 
 .category-directory {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --accent: #C8553D;
-  --accent-2: #F28F3B;
-  --border: rgba(200, 85, 61, 0.14);
+  
+  
+  
+  
+  
 
   min-height: 100vh;
   padding: 2.5rem 1.5rem 3rem;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
-  color: #333;
+  color: var(--color-ink);
   font-family: 'Inter', system-ui, sans-serif;
 }
 
@@ -328,7 +328,7 @@ export default {
   flex-direction: column;
   width: 100%;
   height: 100%;
-  background: #fff;
+  background: var(--color-white);
   border-radius: 18px;
   padding: 1rem;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
@@ -390,7 +390,7 @@ export default {
   display: inline-flex;
   align-items: center;
   background: #f0f0f0;
-  color: #666;
+  color: var(--color-muted);
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
   font-family: 'Inter', system-ui, sans-serif;

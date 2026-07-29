@@ -18,7 +18,7 @@ export default {
 <style scoped>
 .vibematch-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #FFF9F6, #FFEFE7);
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface-2));
   display: flex;
   justify-content: center;
   align-items: flex-start;

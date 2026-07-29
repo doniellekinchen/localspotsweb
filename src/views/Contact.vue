@@ -31,13 +31,13 @@ export default {
 <style scoped>
 /* ===== BASE ===== */
 .contact-page {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --text: #333;
-  --muted: #666;
-  --accent: #C8553D;
-  --accent-2: #F28F3B;
-  --border: rgba(200,85,61,0.14);
+  
+  
+  
+  
+  
+  
+  
 
   min-height: 100vh;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
@@ -71,7 +71,7 @@ export default {
 /* ===== CARD ===== */
 .contact-card {
   font-family: 'Inter', sans-serif;
-  background: #fff;
+  background: var(--color-white);
   border-radius: 20px;
   border: 1px solid var(--border);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
@@ -149,7 +149,7 @@ export default {
   font-weight: 600;
   padding: 0.9rem 1.5rem;
   background: var(--accent);
-  color: #fff;
+  color: var(--color-white);
   border: none;
   border-radius: 12px;
   cursor: pointer;

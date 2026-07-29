@@ -412,7 +412,7 @@ export default {
   padding: 0;
   margin: 0;
   font-family: 'Inter', system-ui, sans-serif;
-  background-color: #ffffff;
+  background-color: var(--color-white);
   overflow-x: hidden;
 }
 
@@ -485,7 +485,7 @@ export default {
   text-shadow: 2px 4px 20px rgba(0, 0, 0, 0.3);
 }
 .highlight {
-  color: #FFD5C2;
+  color: var(--color-apricot);
   position: relative;
 }
 .highlight::after {
@@ -495,7 +495,7 @@ export default {
   left: 0;
   right: 0;
   height: 0.15em;
-  background: linear-gradient(90deg, #F28F3B, #FFD5C2);
+  background: linear-gradient(90deg, var(--color-accent-2), var(--color-apricot));
   border-radius: 2px;
   opacity: 0.8;
 }
@@ -518,7 +518,7 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  background: linear-gradient(135deg, #F28F3B, #C8553D);
+  background: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
   color: white;
   border: none;
   padding: 1rem 2.5rem;
@@ -596,7 +596,7 @@ export default {
 
 /* Weather section */
 .weather-section {
-  background: linear-gradient(135deg, #FFF9F6 0%, #FFEFE7 100%);
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-2) 100%);
   padding: 4rem 0;
 }
 .weather-container {
@@ -611,14 +611,14 @@ export default {
 .weather-title {
   font-family: 'TAN Headline', serif;
   font-size: clamp(2.5rem, 6vw, 4rem);
-  color: #C8553D;
+  color: var(--color-accent);
   margin: 0 0 1rem 0;
   font-weight: 600;
 }
 .weather-subtitle {
   font-size: 1.2rem;
   font-weight: 400;
-  color: #588B8B;
+  color: var(--color-teal);
   margin: 0;
   max-width: 600px;
   margin-left: auto;
@@ -660,7 +660,7 @@ export default {
   gap: 0.75rem;
   font-family: 'TAN Headline', serif;
   font-size: clamp(2rem, 5vw, 3rem);
-  color: #C8553D;
+  color: var(--color-accent);
   margin: 0 0 0.75rem 0;
   font-weight: 600;
 }
@@ -670,7 +670,7 @@ export default {
 .section-subtitle {
   font-size: 1.1rem;
   font-weight: 400;
-  color: #666;
+  color: var(--color-muted);
   margin: 0;
 }
 
@@ -722,7 +722,7 @@ export default {
   left: 100%;
 }
 .category-card:hover {
-  border-color: #FFD5C2;
+  border-color: var(--color-apricot);
   transform: translateY(-2px);
   box-shadow: 0 12px 25px rgba(200, 85, 61, 0.1);
 }
@@ -737,20 +737,20 @@ export default {
 .category-content h3 {
   font-size: 1.3rem;
   font-weight: 600;
-  color: #333;
+  color: var(--color-ink);
   margin: 0 0 0.5rem 0;
   text-wrap: balance;
 }
 .category-content p {
   font-size: 0.95rem;
   font-weight: 400;
-  color: #666;
+  color: var(--color-muted);
   margin: 0;
   line-height: 1.4;
 }
 .category-arrow {
   font-size: 1.2rem;
-  color: #C8553D;
+  color: var(--color-accent);
   transition: transform 0.3s ease;
 }
 .category-card:hover .category-arrow {
@@ -763,17 +763,17 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  color: #C8553D;
+  color: var(--color-accent);
   text-decoration: none;
   font-weight: 600;
   font-size: 1.1rem;
   padding: 0.75rem 1.5rem;
-  border: 2px solid #FFD5C2;
+  border: 2px solid var(--color-apricot);
   border-radius: 999px;
   transition: all 0.3s ease;
 }
 .explore-link:hover {
-  background: #FFD5C2;
+  background: var(--color-apricot);
   transform: translateY(-2px);
 }
 .explore-arrow {
@@ -805,7 +805,7 @@ export default {
 
 /* City stats */
 .city-stats-section {
-  background: #fff;
+  background: var(--color-white);
   padding: 2.75rem 0 2rem;
   border-top: 1px solid rgba(200,85,61,0.08);
   border-bottom: 1px solid rgba(200,85,61,0.08);
@@ -818,7 +818,7 @@ export default {
 }
 .stats-title {
   font-family: 'TAN Headline', serif;
-  color: #C8553D;
+  color: var(--color-accent);
   font-size: clamp(1.6rem, 3vw, 2.2rem);
   margin: 0 0 1rem 0;
 }
@@ -830,19 +830,19 @@ export default {
   max-width: 800px;
 }
 .stat {
-  background: #FFF9F6;
-  border: 1px solid #FFEFE7;
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-2);
   border-radius: 16px;
   padding: 1rem 0.75rem;
 }
 .stat-number {
   font-weight: 800;
   font-size: clamp(1.5rem, 3.5vw, 2.25rem);
-  color: #F28F3B;
+  color: var(--color-accent-2);
   line-height: 1.1;
 }
 .stat-label {
-  color: #588B8B;
+  color: var(--color-teal);
   font-size: 0.95rem;
   margin-top: 0.25rem;
 }
@@ -920,7 +920,7 @@ export default {
 .primary-cta:focus,
 .category-card:focus,
 .explore-link:focus {
-  outline: 3px solid #FFD5C2;
+  outline: 3px solid var(--color-apricot);
   outline-offset: 2px;
 }
 </style>

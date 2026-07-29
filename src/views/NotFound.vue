@@ -23,9 +23,9 @@ export default {
 
 <style scoped>
 .notfound {
-  --bg1: #FFF9F6; --bg2: #FFEFE7; --text: #333; --muted: #666;
-  --accent: #C8553D; --accent-2: #F28F3B; --apricot: #FFD5C2;
-  --border: rgba(200, 85, 61, 0.14);
+     
+    
+  
   min-height: 80vh;
   display: grid;
   place-items: center;
@@ -35,7 +35,7 @@ export default {
   color: var(--text);
 }
 .nf-card {
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--border);
   border-radius: 20px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
@@ -93,11 +93,11 @@ export default {
 .nf-btn:hover { transform: translateY(-1px); }
 .nf-btn-primary {
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: #fff;
+  color: var(--color-white);
   box-shadow: 0 8px 22px rgba(242, 143, 59, 0.35);
 }
 .nf-btn-secondary {
-  background: #fff;
+  background: var(--color-white);
   color: var(--accent);
   border-color: var(--border);
 }

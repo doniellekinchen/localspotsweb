@@ -142,9 +142,9 @@ export default {
 
 <style scoped>
 .auth-page {
-  --bg1: #FFF9F6; --bg2: #FFEFE7; --text: #333; --muted: #666;
-  --accent: #C8553D; --accent-2: #F28F3B; --apricot: #FFD5C2;
-  --border: rgba(200, 85, 61, 0.14);
+     
+    
+  
   min-height: 85vh;
   display: grid;
   place-items: center;
@@ -155,7 +155,7 @@ export default {
 }
 .auth-card {
   width: min(94vw, 420px);
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--border);
   border-radius: 20px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
@@ -194,14 +194,14 @@ export default {
   flex: 1;
   border: 1px solid transparent;
   background: transparent;
-  color: #7A2C21;
+  color: var(--color-accent-dark);
   font-weight: 700;
   padding: 0.5rem 0.75rem;
   border-radius: 999px;
   cursor: pointer;
 }
 .auth-tab.active {
-  background: #fff;
+  background: var(--color-white);
   color: var(--accent);
   border-color: rgba(200, 85, 61, 0.18);
   box-shadow: 0 6px 14px rgba(200, 85, 61, 0.12);
@@ -227,7 +227,7 @@ export default {
   border-radius: 12px;
   font-size: 16px;
   outline: none;
-  background: #fff;
+  background: var(--color-white);
 }
 .field input:focus {
   border-color: var(--accent-2);
@@ -235,7 +235,7 @@ export default {
 }
 .auth-error {
   margin: 0;
-  color: #b3261e;
+  color: var(--color-danger);
   font-size: 0.9rem;
 }
 .auth-notice {
@@ -249,7 +249,7 @@ export default {
   border: none;
   border-radius: 12px;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-white);
   cursor: pointer;
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
   box-shadow: 0 8px 22px rgba(242, 143, 59, 0.35);

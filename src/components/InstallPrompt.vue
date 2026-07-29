@@ -121,7 +121,7 @@ export default {
   font-weight: 600;
   font-size: 0.95rem;
   cursor: pointer;
-  color: #fff;
+  color: var(--color-white);
   background: rgba(255, 255, 255, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(8px);
@@ -147,17 +147,17 @@ export default {
 }
 .ios-sheet {
   width: min(94vw, 420px);
-  background: #fff;
+  background: var(--color-white);
   border-radius: 18px 18px 12px 12px;
   padding: 1.25rem 1.25rem 1rem;
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2);
-  color: #333;
+  color: var(--color-ink);
   font-family: 'Inter', system-ui, sans-serif;
   margin-bottom: env(safe-area-inset-bottom);
 }
 .ios-title {
   margin: 0 0 0.75rem;
-  color: #C8553D;
+  color: var(--color-accent);
   font-size: 1.15rem;
 }
 .ios-steps {
@@ -172,8 +172,8 @@ export default {
   border: none;
   border-radius: 12px;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-white);
   cursor: pointer;
-  background: linear-gradient(135deg, #F28F3B, #C8553D);
+  background: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
 }
 </style>

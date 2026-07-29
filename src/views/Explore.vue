@@ -257,14 +257,14 @@ export default {
 
 
 .x-page {
-  --bg1:#FFF9F6;
-  --bg2:#FFEFE7;
-  --accent:#C8553D;
-  --accent2:#F28F3B;
-  --text:#3a2a23;
-  --muted:#666;
-  --apricot:#FFD5C2;
-  --border:rgba(200,85,61,.14);
+  
+  
+  
+  
+  
+  
+  
+  
   background: linear-gradient(135deg,var(--bg1),var(--bg2));
   min-height:100vh;
   padding: 1.75rem 1rem 3rem;
@@ -298,7 +298,7 @@ export default {
   line-height:1.05;
 }
 .sub {
-  color:#588B8B;
+  color:var(--color-teal);
   margin:0 auto .8rem;
   max-width:680px;
 }
@@ -327,7 +327,7 @@ export default {
   padding:.55rem .9rem;
   border-radius:999px;
   border:1px solid var(--apricot);
-  background:#fff;
+  background:var(--color-white);
   color:var(--accent);
   font-weight:800;
   cursor:pointer;
@@ -347,7 +347,7 @@ export default {
   padding:.9rem 1rem;
   border-radius:12px;
   border:1px solid var(--apricot);
-  background:#fff;
+  background:var(--color-white);
   font-size:1rem;
   box-shadow: 0 6px 16px rgba(0,0,0,.06);
 }
@@ -431,7 +431,7 @@ export default {
   flex-direction:column;
   align-items:center;
   gap:.45rem;
-  background:#fff;
+  background:var(--color-white);
   border:1px solid var(--border);
   border-radius:16px;
   padding:1rem;
@@ -482,7 +482,7 @@ export default {
 }
 .icon { font-size:1.05em; }
 .card-plate {
-  background:#fff;
+  background:var(--color-white);
   border:1px solid var(--border);
   border-radius:16px;
   padding:.9rem;
@@ -511,7 +511,7 @@ export default {
   box-shadow: 0 6px 14px rgba(200,85,61,.18);
 }
 .show-more {
-  background:#fff;
+  background:var(--color-white);
   border:1px solid var(--border);
   border-radius:12px;
   padding:.45rem .7rem;
@@ -537,7 +537,7 @@ export default {
   gap:1rem;
   justify-content:space-between;
   align-items:center;
-  background:#fff;
+  background:var(--color-white);
   border-radius:16px;
   border:1px solid var(--apricot);
   box-shadow:0 10px 28px rgba(0,0,0,.06);
@@ -561,8 +561,8 @@ export default {
   padding:.7rem 1rem;
   border-radius:999px;
   text-decoration:none;
-  background: linear-gradient(135deg,#F28F3B,#C8553D);
-  color:#fff;
+  background: linear-gradient(135deg,var(--color-accent-2),var(--color-accent));
+  color:var(--color-white);
   font-weight:800;
   box-shadow:0 10px 24px rgba(200,85,61,.28);
 }

@@ -209,9 +209,9 @@ export default {
 <style scoped>
 /* Tokens to match Home.vue */
 .favorites-page {
-  --bg1:#FFF9F6; --bg2:#FFEFE7; --text:#333; --muted:#666;
-  --accent:#C8553D; --accent2:#F28F3B; --apricot:#FFD5C2;
-  --border: rgba(200,85,61,0.14);
+     
+    
+  
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   min-height: 100vh;
   padding: 2.2rem 1.5rem;
@@ -228,13 +228,13 @@ export default {
   font-family: "TAN Headline", sans-serif;
 }
 .title-icon{font-size:1.1em}
-.subtitle{margin:.25rem 0 0 0;color:#588B8B;font-size:1.05rem; font-family: "Inter", sans-serif; font-weight: 300;}
+.subtitle{margin:.25rem 0 0 0;color:var(--color-teal);font-size:1.05rem; font-family: "Inter", sans-serif; font-weight: 300;}
 
 .header-actions{display:flex;gap:.6rem;align-items:center}
 .btn{
   display:inline-block;
   background: linear-gradient(135deg, var(--accent2), var(--accent));
-  color:#fff;border:none;border-radius:999px;padding:.6rem 1rem;
+  color:var(--color-white);border:none;border-radius:999px;padding:.6rem 1rem;
   font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(242,143,59,.35);
   transition: transform .15s ease, box-shadow .15s ease, opacity .2s;
   font-family: "Inter", sans-serif; text-decoration:none;
@@ -263,7 +263,7 @@ export default {
 }
 .card-wrapper{ position:relative; }
 .card{
-  display:grid;grid-template-rows:auto 1fr;background:#fff;border-radius:16px;
+  display:grid;grid-template-rows:auto 1fr;background:var(--color-white);border-radius:16px;
   overflow:hidden;text-decoration:none;color:inherit;
   border:1px solid var(--border);
   box-shadow:0 6px 18px rgba(0,0,0,.08);
@@ -272,15 +272,15 @@ export default {
 .card:hover{ transform: translateY(-3px); box-shadow:0 12px 24px rgba(0,0,0,.12); border-color: rgba(200,85,61,.25); }
 .media{ position:relative; aspect-ratio:16/9; background:#f5f5f5; }
 .card img{ width:100%; height:100%; object-fit:cover; display:block; }
-.badge{ position:absolute; padding:.34rem .6rem; border-radius:999px; font-size:.78rem; font-weight:800; background:#fff; color:var(--accent); border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.08);}
+.badge{ position:absolute; padding:.34rem .6rem; border-radius:999px; font-size:.78rem; font-weight:800; background:var(--color-white); color:var(--accent); border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.08);}
 .badge.price{ bottom:10px; right:10px; }
 .content{ padding:.85rem .95rem 1rem; }
 .name{ font-size:1.12rem; margin:0 0 .25rem; font-weight:700; color:var(--text); line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family: "TAN Headline", sans-serif;}
-.meta{ font-size:.92rem; color:#666; margin:0 0 .45rem; min-height:1.2em; font-family: "Inter", sans-serif;}
+.meta{ font-size:.92rem; color:var(--color-muted); margin:0 0 .45rem; min-height:1.2em; font-family: "Inter", sans-serif;}
 .description{ font-size:.92rem;color:#4f4f4f;margin:0; font-family: "Inter", sans-serif; }
 .favorite-btn{
   position:absolute; top:.6rem; right:.6rem; width:36px;height:36px;border-radius:999px;
-  background:#fff;border:1px solid var(--border); cursor:pointer; display:grid;place-items:center;
+  background:var(--color-white);border:1px solid var(--border); cursor:pointer; display:grid;place-items:center;
   box-shadow:0 2px 8px rgba(0,0,0,.1); font-weight:800; color:#c33;
 }
 .empty{ text-align:center; margin:3rem 0; display:grid; gap:1rem; }

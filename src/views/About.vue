@@ -154,15 +154,15 @@ export default { name: 'AboutPage' }
 <style scoped>
 /* ===== Theme tokens (match Home.vue) ===== */
 .about-page {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --text: #333;
-  --muted: #666;
-  --muted-2: #8a8a8a;
-  --accent: #C8553D;
-  --accent-2: #F28F3B;
-  --apricot: #FFD5C2;
-  --border: rgba(200,85,61,0.14);
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   min-height: 100vh;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
@@ -248,10 +248,10 @@ export default { name: 'AboutPage' }
 }
 .btn.primary {
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: #fff; border: none;
+  color: var(--color-white); border: none;
   box-shadow: 0 12px 26px rgba(200,85,61,0.22);
 }
-.btn.ghost { background: #fff; color: var(--accent); }
+.btn.ghost { background: var(--color-white); color: var(--accent); }
 .btn:hover { transform: translateY(-1px); }
 
 /* ===== Sections ===== */
@@ -266,12 +266,12 @@ export default { name: 'AboutPage' }
 @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
 
 .card {
-  background: #fff;
+  background: var(--color-white);
   border-radius: 20px;
   border: 1px solid var(--border);
   box-shadow: 0 8px 25px rgba(0,0,0,.06);
   padding: 1.1rem 1.25rem;
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: var(--font-display);
 }
 
 .h2 {
@@ -347,7 +347,7 @@ export default { name: 'AboutPage' }
   max-width: 900px;
 }
 .step {
-  background: #fff;
+  background: var(--color-white);
   border-radius: 18px;
   border: 1px solid var(--border);
   box-shadow: 0 6px 20px rgba(0,0,0,0.06);

@@ -17,7 +17,7 @@
   line-height: 1.5;
   font-weight: 400;
   color: #213547;
-  background-color: #ffffff;
+  background-color: var(--color-white);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -48,25 +48,25 @@ video {
 
 .page-title {
   margin: 0;
-  font-family: 'TAN Headline', serif;
-  font-size: clamp(2.2rem, 5.5vw, 3.2rem);
-  color: var(--accent);          
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  color: var(--color-accent);
   font-weight: 700;
   letter-spacing: 0.2px;
   text-align: center;
 }
 
-.page-highlight { color: var(--accent-2); }
+.page-highlight { color: var(--color-accent-2); }
 /* .page-title .page-highlight {
-  color: #F28F3B;    
+  color: var(--color-accent-2);    
    
 } */
 
 .page-subtitle {
   max-width: 720px;
   margin: 0.65rem auto 0;
-  color: var(--cyan);      
-  font-size: 1.05rem;
-  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--color-teal);
+  font-size: var(--text-md);
+  font-family: var(--font-body);
   text-align: center;
 }

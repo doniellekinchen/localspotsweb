@@ -382,14 +382,14 @@ export default {
 
 /* ===== Palette (match Home.vue) ===== */
 :root {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --text: #333;
-  --muted: #666;
-  --accent: #C8553D;   /* Jasper */
-  --accent-2: #F28F3B; /* Tangerine */
-  --apricot: #FFD5C2;  /* Apricot */
-  --border: rgba(200,85,61,0.14);
+  
+  
+  
+  
+     /* Jasper */
+   /* Tangerine */
+    /* Apricot */
+  
 }
 
 .weather-section {
@@ -405,7 +405,7 @@ export default {
   border-radius: 20px;
   box-shadow: 0 12px 30px rgba(0,0,0,0.06);
   overflow: hidden;
-  background: #fff;
+  background: var(--color-white);
   animation: fadeUp .8s ease-out both;
 }
 
@@ -457,6 +457,8 @@ export default {
   font-size: .9rem;
 }
 .wx-chip.sun   { background: #fff7f2; color: var(--accent); }
+/* Documented exception: rain uses a semantic blue (not a brand token) so the
+   weather signal reads at a glance. See DESIGN-TOKENS.md decision #4. */
 .wx-chip.rain  { background: #eef6ff; color: #2b6cb0; border-color: #cfe2ff; }
 .wx-chip.mixed { background: #f6f6f6; color: #444; }
 
@@ -510,7 +512,7 @@ export default {
 .scroll-card {
   flex: 0 0 240px;
   scroll-snap-align: center;
-  background: #fff;
+  background: var(--color-white);
   border-radius: 16px;
   border: 1px solid var(--border);
   box-shadow: 0 8px 16px rgba(0,0,0,0.06);
@@ -549,7 +551,7 @@ export default {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: .9rem; 
   font-weight: 400;
-  color: #666;
+  color: var(--color-muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
@@ -557,13 +559,13 @@ export default {
 .edge-mask {
   position: absolute; top: 0; bottom: 0; width: 40px; pointer-events: none;
 }
-.edge-mask.left  { left: 0; background: linear-gradient(90deg, #fff, transparent); }
-.edge-mask.right { right: 0; background: linear-gradient(270deg, #fff, transparent); }
+.edge-mask.left  { left: 0; background: linear-gradient(90deg, var(--color-white), transparent); }
+.edge-mask.right { right: 0; background: linear-gradient(270deg, var(--color-white), transparent); }
 
 /* Arrow buttons */
 .scroll-btn.round {
   width: 36px; height: 36px; border-radius: 999px;
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid var(--border);
   color: var(--accent);
   box-shadow: 0 6px 14px rgba(0,0,0,0.08);

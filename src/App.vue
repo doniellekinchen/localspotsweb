@@ -22,17 +22,7 @@ export default {
 </script>
 
 <style>
-/* ---------- Design tokens ---------- */
-:root {
-  --bg1:#FFF9F6; --bg2:#FFEFE7; --text:#333; --muted:#666; --muted-2:#8a8a8a;
-  --accent:#C8553D; --accent-2:#F28F3B; --cyan:#588B8B; --apricot:#FFD5C2;
-  --chip-bg:#FFF1EC; --border:rgba(200,85,61,0.14);
-
-  /* breakpoints */
-  --bp-sm: 480px;
-  --bp-md: 640px;
-  --bp-lg: 1024px;
-}
+/* Design tokens live in src/tokens.css (single source of truth). */
 
 /* ---------- Global reset / base ---------- */
 *,
@@ -53,7 +43,7 @@ body,
 }
 
 body {
-  background: linear-gradient(135deg, #FFF9F6 0%, #FFEFE7 100%);
+  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-2) 100%);
 }
 
 /* keep old homepage overflow protection */
@@ -108,11 +98,11 @@ body {
 
 .btn-primary {
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: #fff;
+  color: var(--color-white);
 }
 
 .btn-secondary {
-  background: #fff;
+  background: var(--color-white);
   color: var(--accent);
   border-color: var(--border);
 }

@@ -146,13 +146,13 @@ export default {
 <style scoped>
 
 :root {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --accent: #C8553D;
-  --accent-2: #F28F3B;
-  --apricot: #FFD5C2;
-  --border: rgba(200,85,61,0.14);
-  --text: #333;
+  
+  
+  
+  
+  
+  
+  
 }
 
 /* Apply global font inside this component */
@@ -174,7 +174,7 @@ export default {
   width: 44px; height: 44px;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: #fff;
+  color: var(--color-white);
   border: 1px solid rgba(255,255,255,0.35);
   box-shadow: 0 10px 22px rgba(0,0,0,0.18);
   display: grid; place-items: center;
@@ -190,7 +190,7 @@ export default {
   content: "";
   display: block;
   width: 18px; height: 2px;
-  background: #fff;
+  background: var(--color-white);
   border-radius: 2px;
   transition: transform .25s ease, opacity .25s ease;
   position: relative;
@@ -248,7 +248,7 @@ export default {
   border: 1px solid var(--border);
 }
 .close-btn {
-  border: none; background: #fff; color: var(--accent);
+  border: none; background: var(--color-white); color: var(--accent);
   width: 34px; height: 34px; border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.08);
   cursor: pointer; font-size: 20px; line-height: 1;
@@ -322,12 +322,12 @@ export default {
 .drawer-footer {
   border-top: 1px solid var(--border);
   padding: 0.75rem;
-  background: #fff;
+  background: var(--color-white);
 }
 .cta {
   display: inline-flex; align-items: center; gap: .5rem;
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: #fff; text-decoration: none;
+  color: var(--color-white); text-decoration: none;
   padding: .6rem .85rem; border-radius: 12px;
   box-shadow: 0 10px 20px rgba(200,85,61,0.22);
   font-family: 'Inter', system-ui, sans-serif;

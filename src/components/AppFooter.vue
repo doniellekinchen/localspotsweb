@@ -105,7 +105,7 @@ export default {
   font-family: 'TAN Headline', serif;
   font-size: 1.8rem;
   font-weight: 700;
-  color: #FFD5C2;
+  color: var(--color-apricot);
   margin: 0;
   letter-spacing: 1px;
 }
@@ -135,7 +135,7 @@ export default {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 1rem;
   font-weight: 600;
-  color: #FFD5C2;
+  color: var(--color-apricot);
   margin: 0 0 0.75rem 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -152,7 +152,7 @@ export default {
 }
 
 .link-group a:hover {
-  color: #FFD5C2;
+  color: var(--color-apricot);
 }
 
 /* Social Section */
@@ -166,7 +166,7 @@ export default {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 1rem;
   font-weight: 600;
-  color: #FFD5C2;
+  color: var(--color-apricot);
   margin: 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -198,7 +198,7 @@ export default {
 
 .social-links a:hover {
   background: rgba(255, 213, 194, 0.2);
-  border-color: #FFD5C2;
+  border-color: var(--color-apricot);
   transform: translateY(-2px);
 }
 

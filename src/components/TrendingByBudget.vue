@@ -194,13 +194,13 @@ export default {
 <style scoped>
 .budget-trending-section {
   padding: 3rem 1rem;
-  background: #fff9f6;
+  background: var(--color-surface);
 }
 
 .section-title {
   font-family: 'TAN Headline', serif;
   font-size: 2rem;
-  color: #c8553d;
+  color: var(--color-accent);
   margin-bottom: 2rem;
   text-align: center;
 }
@@ -223,7 +223,7 @@ export default {
   gap:.5rem;
   font-family:'TAN Headline', serif;
   font-size:1.25rem;
-  color:#f28f3b;
+  color:var(--color-accent-2);
 }
 
 .budget-icon {
@@ -234,7 +234,7 @@ export default {
   margin-left:.5rem;
   font-size:.8rem;
   background:#fde7df;
-  color:#c8553d;
+  color:var(--color-accent);
   padding:.15rem .5rem;
   border-radius:999px;
 }
@@ -246,7 +246,7 @@ export default {
 
 .arrow-btn {
   border:none;
-  background:#ffd5c2;
+  background:var(--color-apricot);
   color:#3a2a23;
   width:2rem;
   height:2rem;
@@ -280,7 +280,7 @@ export default {
 
 .mini-card {
   display:block;
-  background:#fff;
+  background:var(--color-white);
   border-radius:16px;
   box-shadow:0 6px 20px rgba(0,0,0,.06);
   overflow:hidden;
@@ -311,7 +311,7 @@ export default {
   left: .5rem;
   font-size: .75rem;
   background: rgba(0,0,0,.7);
-  color: #fff;
+  color: var(--color-white);
   padding: .2rem .45rem;
   border-radius: .4rem;
 }
@@ -344,7 +344,7 @@ export default {
 }
 .cta-heading {
   font-family: 'TAN Headline', serif;
-  color: #C8553D;
+  color: var(--color-accent);
   font-size: 1.75rem;
   margin-bottom: .75rem;
 }
@@ -357,7 +357,7 @@ export default {
 }
 .cta-btn {
   display: inline-block;
-  background: linear-gradient(135deg, #F28F3B, #C8553D);
+  background: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
   color: white;
   font-weight: 600;
   padding: .9rem 2rem;

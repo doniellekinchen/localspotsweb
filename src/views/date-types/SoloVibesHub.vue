@@ -428,12 +428,12 @@ export default {
 
 /* Page shell */
 .hub-page {
-  --bg1: #fff9f6;
-  --bg2: #e9f4ff;
-  --ink: #2e2a27;
-  --muted: #6b6b6b;
-  --brand1: #C8553D;
-  --brand2: #F28F3B;
+  
+  
+  
+  
+  
+  
 
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   min-height: 100vh;
@@ -496,7 +496,7 @@ export default {
   font-size: 0.9rem;
 }
 .tab.active {
-  background: linear-gradient(135deg, #ffd5c2, #ffe9e1);
+  background: linear-gradient(135deg, var(--color-apricot), #ffe9e1);
   color: #b3462f;
   box-shadow: 0 4px 14px rgba(200,85,61,.18);
 }
@@ -511,7 +511,7 @@ export default {
 }
 .chip {
   border: 1px solid #ffe1d6;
-  background: #fff;
+  background: var(--color-white);
   padding: .4rem .7rem;
   border-radius: 999px;
   cursor: pointer;
@@ -523,7 +523,7 @@ export default {
   font-size: 0.9rem;
 }
 .chip.active {
-  background: #FFD5C2;
+  background: var(--color-apricot);
   border-color: #ffc7b0;
 }
 .chip-emoji {
@@ -555,7 +555,7 @@ export default {
 }
 .block-sub {
   margin: 0;
-  color: #588B8B;
+  color: var(--color-teal);
   font-size: 0.95rem;
 }
 
@@ -567,7 +567,7 @@ export default {
 }
 .highlight-card {
   display: block;
-  background: #fff;
+  background: var(--color-white);
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 8px 25px rgba(0,0,0,.06);
@@ -613,7 +613,7 @@ export default {
 .arrows { display:flex; gap:.4rem; }
 .arrow-btn {
   border:none;
-  background:#ffd5c2;
+  background:var(--color-apricot);
   color:#3a2a23;
   width:2rem;
   height:2rem;
@@ -640,7 +640,7 @@ export default {
 
 .mini-card {
   min-width: 240px;
-  background:#fff;
+  background:var(--color-white);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 6px 18px rgba(0,0,0,.06);
@@ -672,7 +672,7 @@ export default {
   padding: 0 1.5rem;
 }
 .cta {
-  background: #fff;
+  background: var(--color-white);
   border: 1px solid #ffd9cd;
   border-radius: 16px;
   padding: 1rem 1.2rem;
@@ -693,7 +693,7 @@ export default {
   padding:.65rem 1rem;
   border-radius: 999px;
   text-decoration: none;
-  color:#fff;
+  color:var(--color-white);
   background: linear-gradient(135deg, var(--brand2), var(--brand1));
   font-weight: 800;
   box-shadow: 0 10px 25px rgba(242,143,59,.35);
@@ -710,7 +710,7 @@ export default {
   display:block;
   text-decoration:none;
   color:inherit;
-  background:#fff;
+  background:var(--color-white);
   border-radius:14px;
   overflow:hidden;
   border:1px solid rgba(255,235,229,1);
@@ -747,7 +747,7 @@ export default {
   left:.5rem;
   font-size:.75rem;
   background: rgba(0,0,0,.7);
-  color:#fff;
+  color:var(--color-white);
   padding:.2rem .45rem;
   border-radius:.4rem;
   letter-spacing:.3px;
