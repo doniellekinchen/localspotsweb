@@ -8,9 +8,6 @@
       <p class="hub-sub">
         Discover amazing spots perfect for family fun!
       </p>
-
-      <!-- Error Message -->
-      <p v-if="err" class="error-message" role="status" aria-live="polite">{{ err }}</p>
     </header>
 
     <!-- Filters -->
@@ -86,54 +83,24 @@
 
         <!-- Filtered cards -->
         <template v-else>
-          <router-link
+          <VenueCard
             v-for="card in filteredHighlights"
             :key="cardKey(card)"
-            class="highlight-card enhanced"
+            :venue="card"
             :to="detailsLink(card)"
-            role="listitem"
-            :aria-label="`Open details for ${card.name || 'listing'}`"
-          >
-            <div
-              class="h-img"
-              :style="{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.32)), url(${getImageUrl(card.image)})` }"
-              role="img"
-              :aria-label="card.name ? `${card.name} image` : 'Listing image'"
-              tabindex="-1"
-            >
-              <span v-if="card.isHot" class="badge hot">Popular</span>
-              <span v-else-if="card.kidFriendly" class="badge">Kid-friendly</span>
-              <span v-if="card.ageRange" class="age-pill">{{ card.ageRange }}</span>
-            </div>
-
-            <div class="h-body">
-              <h3 class="h-title">{{ card.name || 'Untitled place' }}</h3>
-              <p class="h-meta" v-if="card.shortDesc">{{ card.shortDesc }}</p>
-              <p class="h-meta" v-else>
-                <span v-if="card.distance">{{ card.distance }} • </span>
-                {{ card.duration || '1–2 hrs' }}
-              </p>
-
-              <div class="h-cta-row" aria-hidden="false">
-                <div class="rating" v-if="card.rating" :aria-label="`Rating ${card.rating} out of 5`">
-                  ⭐ {{ card.rating }}
-                </div>
-                <div class="pill-small" v-if="card.price">{{ card.price }}</div>
-                <span class="sr-only"> </span>
-                <router-link class="view-btn" :to="detailsLink(card)" aria-label="View details">View</router-link>
-              </div>
-            </div>
-          </router-link>
+            :show-type="false"
+          />
 
           <!-- Empty / No results -->
-          <div v-if="!filteredHighlights.length" class="empty-enhanced" role="status" aria-live="polite">
-            <h3>We couldn't find any matches.</h3>
-            <p>Try clearing filters or run VibeMatch for tailored family picks.</p>
-            <div class="empty-ctas">
-              <router-link class="cta-btn" to="/vibematch">Start VibeMatch →</router-link>
-              <button class="secondary" @click="resetFilters">Clear filters</button>
-            </div>
-          </div>
+          <EmptyState
+            v-if="!filteredHighlights.length"
+            class="hub-empty"
+            emoji="🔍"
+            title="No spots matched"
+            message="Try clearing filters or run VibeMatch for tailored family picks."
+            action-label="Start VibeMatch"
+            action-to="/vibematch"
+          />
         </template>
       </div>
     </section>
@@ -145,7 +112,7 @@
           <strong>Want laser-accurate picks?</strong><br />
           Run VibeMatch and we’ll tailor results to your mood, budget, and crew.
         </div>
-        <router-link class="cta-btn" to="/vibematch">Start VibeMatch →</router-link>
+        <router-link class="btn btn-primary" to="/vibematch">Start VibeMatch →</router-link>
       </div>
     </section>
   </div>
@@ -153,15 +120,17 @@
 
 <script>
 import { supabase } from '../../supabase'; // adjust path if needed
+import VenueCard from '../../components/VenueCard.vue';
+import EmptyState from '../../components/EmptyState.vue';
 
 export default {
   name: 'FamilyFunHub',
+  components: { VenueCard, EmptyState },
   data() {
     return {
       highlights: [],
       loading: false,
       err: null,
-      placeholderImage: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
       // filter state
       ageOptions: [
         { label: '0–2', value: '0-2', emoji: '👶' },
@@ -254,9 +223,10 @@ export default {
       return id ? { name: 'ListingDetails', params: { id } } : { path: '/explore' };
     },
 
-    // safe image url helper (handles public storage paths)
+    // safe image url helper (handles public storage paths).
+    // Returns null when there is no real image so VenueCard shows its branded fallback.
     getImageUrl(imageField) {
-      if (!imageField) return this.placeholderImage;
+      if (!imageField) return null;
 
       if (typeof imageField === 'string' && (imageField.startsWith('http://') || imageField.startsWith('https://'))) {
         return imageField;
@@ -271,7 +241,7 @@ export default {
         // ignore and fall back
         // console.warn('getImageUrl storage error', e);
       }
-      return this.placeholderImage;
+      return null;
     },
 
     // normalize and annotate DB rows for easy rendering
@@ -301,8 +271,8 @@ export default {
       obj.duration = item.duration || null;
       obj.distance = item.distance || null;
 
-      // image field left as-is (getImageUrl resolves it)
-      obj.image = item.image;
+      // resolve to a ready URL (or null → VenueCard branded fallback)
+      obj.image = this.getImageUrl(item.image);
 
       // hot flag
       obj.isHot = !!item.isHot;
@@ -403,25 +373,8 @@ export default {
 /* Highlights grid */
 .highlights { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; align-items:start; }
 
-/* Card */
-.highlight-card.enhanced { display:block; background:var(--color-white); border-radius:16px; overflow:hidden; box-shadow:0 8px 25px rgba(0,0,0,.06); text-decoration:none; color:inherit; transition: transform .18s ease, box-shadow .18s ease; border:1px solid rgba(255,235,229,1); outline: none; }
-.highlight-card.enhanced:focus { box-shadow: 0 14px 36px rgba(0,0,0,.14); transform: translateY(-4px); }
-.highlight-card.enhanced:hover { transform: translateY(-2px); box-shadow:0 12px 30px rgba(0,0,0,.1); }
-
-.h-img { aspect-ratio:16/10; background-size:cover; background-position:center; position:relative; }
-.badge { position:absolute; top:.6rem; left:.6rem; font-size:.78rem; background:rgba(255,255,255,0.92); color:var(--brand1); padding:.25rem .5rem; border-radius:8px; font-weight:800; box-shadow:0 4px 12px rgba(0,0,0,0.06); }
-.badge.hot { background:linear-gradient(135deg,var(--color-apricot),var(--color-accent-2)); color:var(--color-white); }
-.age-pill { position:absolute; bottom:.6rem; right:.6rem; background:rgba(0,0,0,.6); color:var(--color-white); padding:.28rem .5rem; border-radius:999px; font-size:.78rem; font-weight:700; }
-
-.h-body { padding:.9rem 1rem 1rem; }
-.h-title { margin:0; font-weight:800; font-size:1.02rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.h-meta { color:#5f6b6b; font-size:.9rem; margin:.4rem 0 0; }
-
-/* CTA row inside card */
-.h-cta-row { display:flex; gap:.6rem; align-items:center; margin-top:.7rem; }
-.rating { font-weight:700; font-size:.95rem; color:#b36b2f; }
-.pill-small { border:1px solid #ffe9e3; background:var(--color-white); padding:.25rem .5rem; border-radius:999px; font-weight:700; color:var(--brand1); font-size:.9rem; }
-.view-btn { margin-left:auto; text-decoration:none; color:var(--color-white); background:linear-gradient(135deg,var(--brand2),var(--brand1)); padding:.45rem .7rem; border-radius:999px; font-weight:800; font-size:.85rem; }
+/* Empty state spans the full grid width */
+.hub-empty { grid-column: 1 / -1; }
 
 /* Skeleton */
 .skeleton-card { background:var(--color-white); border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.04); overflow:hidden; }
@@ -431,30 +384,15 @@ export default {
 .skeleton-line.short { width:45%; }
 .skeleton-line.tiny { width:30%; height:10px; }
 
-/* Empty enhanced */
-.empty-enhanced { grid-column:1/-1; background:linear-gradient(180deg,var(--color-white),#fffaf7); padding:1rem; text-align:center; border-radius:12px; border:1px solid #ffeae0; color:#6b6b6b; }
-.empty-ctas { margin-top:.6rem; display:flex; justify-content:center; gap:.6rem; }
-
 /* CTA block */
 .cta-wrap { max-width:1100px; margin:1.25rem auto; padding:0 1.5rem; }
-.cta { background:var(--color-white); border:1px solid #ffd9cd; border-radius:16px; padding:1rem 1.2rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; box-shadow:0 8px 25px rgba(0,0,0,.06); }
+.cta { background:var(--color-white); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:1rem 1.2rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; box-shadow:var(--shadow-card); }
 .cta-text { font-size:0.95rem; line-height:1.5; }
-.cta-btn { display:inline-flex; align-items:center; gap:.4rem; padding:.65rem 1rem; border-radius: 999px; text-decoration:none; color:var(--color-white); background:linear-gradient(135deg,var(--brand2),var(--brand1)); font-weight:800; box-shadow:0 10px 25px rgba(242,143,59,.35); font-size:0.95rem; }
-.secondary { display:inline-flex; align-items:center; padding:.55rem .8rem; border-radius:999px; border:1px solid #f0f0f0; background:var(--color-white); color:#6b6b6b; cursor:pointer; }
-
-/* Accessibility helpers */
-.sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
 
 /* Responsive tweaks */
 @media (max-width: 768px) {
   .filters { align-items:flex-start; }
   .block-head.row { flex-direction:column; gap:.6rem; align-items:flex-start; }
-  .h-img { aspect-ratio: 4/3; }
   .skeleton-img { height:120px; }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .highlight-card.enhanced, .highlight-card.enhanced:hover, .highlight-card.enhanced:focus { transition: none; transform: none; box-shadow: none; }
 }
 </style>

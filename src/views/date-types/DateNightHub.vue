@@ -70,48 +70,22 @@
 
         <!-- real cards -->
         <template v-else>
-          <router-link
+          <VenueCard
             v-for="card in filteredHighlights"
             :key="cardKey(card)"
-            class="highlight-card enhanced"
+            :venue="card"
             :to="detailsLink(card)"
-            role="listitem"
-            :aria-label="`Open details for ${card.name || 'listing'}`"
-          >
-            <div
-              class="h-img"
-              :style="{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.32)), url(${getImageUrl(card.image)})` }"
-              role="img"
-              :aria-label="card.name ? `${card.name} image` : 'Listing image'"
-            >
-              <span v-if="card.isHot" class="badge hot">Popular</span>
-              <span v-else-if="card.suggested" class="badge">Editor’s pick</span>
-              <div v-if="card.priceDisplay" class="price-pill">{{ card.priceDisplay }}</div>
-            </div>
+            :show-type="false"
+          />
 
-            <div class="h-body">
-              <h3 class="h-title" :title="card.name">{{ card.name }}</h3>
-              <p class="h-meta">
-                <span v-if="card.shortDesc">{{ card.shortDesc }}</span>
-                <span v-else>{{ card.vibe?.slice(0,1).join(', ') || 'Great atmosphere' }}</span>
-              </p>
-
-              <div class="h-cta-row">
-                <div v-if="card.rating" class="rating" :aria-label="`Rating ${card.rating} out of 5`">⭐ {{ card.rating }}</div>
-                <div class="pill-small" v-if="card.priceDisplay">{{ card.priceDisplay }}</div>
-                <router-link class="view-btn" :to="detailsLink(card)" aria-label="View details">View</router-link>
-              </div>
-            </div>
-          </router-link>
-
-          <div v-if="!filteredHighlights.length" class="empty-enhanced" role="status" aria-live="polite">
-            <h3>No highlights found</h3>
-            <p>Try changing the tab, clearing filters, or run VibeMatch for tailored date-night picks.</p>
-            <div class="empty-ctas">
-              <router-link class="cta-btn" to="/vibematch">Start VibeMatch →</router-link>
-              <button class="secondary" @click="clearFilters">Clear filters</button>
-            </div>
-          </div>
+          <EmptyState
+            v-if="!filteredHighlights.length"
+            emoji="🔍"
+            title="No highlights yet"
+            message="Try another tab or clear the filters, or run VibeMatch for tailored picks."
+            action-label="Start VibeMatch"
+            action-to="/vibematch"
+          />
         </template>
       </div>
     </section>
@@ -131,23 +105,14 @@
       </div>
 
       <div class="card-row" ref="gemsRow" :aria-label="'Hidden gems carousel'">
-        <router-link
+        <VenueCard
           v-for="item in hiddenGems"
           :key="cardKey(item)"
-          class="mini-card snap"
+          class="gem-slide"
+          :venue="item"
           :to="detailsLink(item)"
-          role="article"
-        >
-          <div
-            class="m-img"
-            :style="{ backgroundImage: `url(${getImageUrl(item.image)})` }"
-            role="img"
-            :aria-label="item.name ? `${item.name} image` : 'Listing image'"
-          >
-            <span class="badge" v-if="cardBudget(item)">{{ cardBudget(item) }}</span>
-          </div>
-          <div class="m-title" :title="item.name">{{ item.name }}</div>
-        </router-link>
+          :show-type="false"
+        />
       </div>
     </section>
 
@@ -158,7 +123,7 @@
           <strong>Want laser-accurate picks?</strong><br />
           Run VibeMatch and we’ll tailor results to your mood, budget, and crew.
         </div>
-        <router-link class="cta-btn" to="/vibematch">Start VibeMatch →</router-link>
+        <router-link class="btn btn-primary" to="/vibematch">Start VibeMatch →</router-link>
       </div>
     </section>
 
@@ -170,24 +135,22 @@
       </div>
 
       <div class="ideas-grid" role="list">
-        <router-link
+        <VenueCard
           v-for="item in moreIdeas"
           :key="cardKey(item)"
-          class="idea-card"
+          :venue="item"
           :to="detailsLink(item)"
-          role="listitem"
-        >
-          <div class="i-img" :style="{ backgroundImage: `url(${getImageUrl(item.image)})` }" role="img" :aria-label="item.name ? `${item.name} image` : 'Listing image'">
-            <span class="badge" v-if="cardBudget(item)">{{ cardBudget(item) }}</span>
-          </div>
-          <div class="i-body">
-            <div class="i-title" :title="item.name">{{ item.name }}</div>
-          </div>
-        </router-link>
+          :show-type="false"
+        />
 
-        <p v-if="!moreIdeas.length && !loading" class="empty-msg">
-          No more ideas right now. Try another tab or clear the chip filters.
-        </p>
+        <EmptyState
+          v-if="!moreIdeas.length && !loading"
+          emoji="🔍"
+          title="No more ideas"
+          message="Try another tab or clear the filters."
+          action-label="Start VibeMatch"
+          action-to="/vibematch"
+        />
       </div>
     </section>
   </div>
@@ -195,9 +158,12 @@
 
 <script>
 import { supabase } from '../../supabase';
+import VenueCard from '../../components/VenueCard.vue';
+import EmptyState from '../../components/EmptyState.vue';
 
 export default {
   name: 'DateNightHub',
+  components: { VenueCard, EmptyState },
   data() {
     return {
       dateTypeTabs: ['Date Night', 'First Date', 'Second Date'],
@@ -216,7 +182,6 @@ export default {
       highlights: [],
       hiddenGems: [],
       moreIdeas: [],
-      placeholderImage: 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
       loading: false,
       err: null
     };
@@ -330,7 +295,7 @@ export default {
       out.vibe = this.fixArray(item.vibe);
       out.dateType = this.fixArray(item.dateType);
       out.placeType = this.fixArray(item.placeType);
-      out.image = item.image;
+      out.image = this.getImageUrl(item.image);
       out.name = item.name || item.title || '';
       out.shortDesc = item.shortDesc || (item.description ? (String(item.description).slice(0, 90).trim() + (item.description.length > 90 ? '…' : '')) : '');
       out.rating = item.rating || item.avgRating || null;
@@ -432,7 +397,7 @@ export default {
       // only gems carousel exists
       const el = this.$refs.gemsRow;
       if (!el) return;
-      const card = el.querySelector('.mini-card');
+      const card = el.querySelector('.gem-slide');
       const gap = parseInt(getComputedStyle(el).gap || 16, 10) || 16;
       const delta = card ? card.clientWidth + gap : 300;
       el.scrollBy({ left: dir * delta, behavior: 'smooth' });
@@ -457,15 +422,15 @@ export default {
     },
 
     getImageUrl(imageField) {
-      if (!imageField) return this.placeholderImage;
+      if (!imageField) return null;
       const s = String(imageField);
       if (s.startsWith('http://') || s.startsWith('https://')) return s;
       try {
         const cleanPath = s.replace(/^\/+/, '');
         const { data } = supabase.storage.from('locations_img').getPublicUrl(cleanPath);
-        return data?.publicUrl || this.placeholderImage;
+        return data?.publicUrl || null;
       } catch (e) {
-        return this.placeholderImage;
+        return null;
       }
     },
 
@@ -526,25 +491,6 @@ export default {
 /* Highlights grid */
 .highlights { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-top:1rem; }
 
-/* Card */
-.highlight-card.enhanced { display:block; background:var(--color-white); border-radius:16px; overflow:hidden; box-shadow:0 8px 25px rgba(0,0,0,.06); text-decoration:none; color:inherit; transition:transform .18s ease, box-shadow .18s ease; border:1px solid #ffe6dc; outline:none; }
-.highlight-card.enhanced:focus { box-shadow:0 14px 36px rgba(0,0,0,.14); transform:translateY(-4px); }
-.highlight-card.enhanced:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(0,0,0,.1); }
-.h-img { aspect-ratio:16/10; background-size:cover; background-position:center; position:relative; }
-.badge { position:absolute; top:.6rem; left:.6rem; font-size:.78rem; background:rgba(255,255,255,0.92); color:var(--brand1); padding:.25rem .5rem; border-radius:8px; font-weight:800; box-shadow:0 4px 12px rgba(0,0,0,0.06); }
-.badge.hot { background:linear-gradient(135deg,var(--color-apricot),var(--color-accent-2)); color:var(--color-white); }
-.price-pill { position:absolute; bottom:.6rem; right:.6rem; background:rgba(0,0,0,.6); color:var(--color-white); padding:.28rem .5rem; border-radius:999px; font-size:.78rem; font-weight:700; }
-
-.h-body { padding:.9rem 1rem 1rem; }
-.h-title { margin:0; font-weight:800; font-size:1.02rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.h-meta { color:#5f6b6b; font-size:.9rem; margin:.4rem 0 0; }
-
-/* CTA row inside card */
-.h-cta-row { display:flex; gap:.6rem; align-items:center; margin-top:.7rem; }
-.rating { font-weight:700; font-size:.95rem; color:#b36b2f; }
-.pill-small { border:1px solid #ffe9e3; background:var(--color-white); padding:.25rem .5rem; border-radius:999px; font-weight:700; color:var(--brand1); font-size:.9rem; }
-.view-btn { margin-left:auto; text-decoration:none; color:var(--color-white); background:linear-gradient(135deg,var(--brand2),var(--brand1)); padding:.45rem .7rem; border-radius:999px; font-weight:800; font-size:.85rem; }
-
 /* Skeleton */
 .skeleton-card { background:var(--color-white); border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.04); overflow:hidden; }
 .skeleton-img { height:150px; background:linear-gradient(90deg,#f0f0f0,#f6f6f6,#f0f0f0); }
@@ -558,25 +504,15 @@ export default {
 .card-row { display:flex; gap:.85rem; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; padding-bottom:.3rem; }
 .card-row::-webkit-scrollbar { height:6px; }
 .card-row::-webkit-scrollbar-thumb { background:#edd4c8; border-radius:999px; }
-.snap { scroll-snap-align:start; }
-.mini-card { min-width:240px; background:var(--color-white); border-radius:14px; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.06); text-decoration:none; color:inherit; border:1px solid #ffe6dc; }
-.m-img { aspect-ratio:16/10; background-size:cover; background-position:center; position:relative; }
-.m-title { padding:.7rem .8rem .9rem; font-weight:700; font-size:0.98rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.gem-slide { flex:0 0 240px; min-width:240px; scroll-snap-align:start; }
 
 /* CTA */
 .cta-wrap { max-width:1100px; margin:1.25rem auto; padding:0 1.5rem; }
 .cta { background:var(--color-white); border:1px solid #ffd9cd; border-radius:16px; padding:1rem 1.2rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; box-shadow:0 8px 25px rgba(0,0,0,.06); }
 .cta-text { font-size:0.95rem; line-height:1.5; }
-.cta-btn { display:inline-flex; align-items:center; gap:.4rem; padding:.65rem 1rem; border-radius:999px; text-decoration:none; color:var(--color-white); background:linear-gradient(135deg,var(--brand2),var(--brand1)); font-weight:800; box-shadow:0 10px 25px rgba(242,143,59,.35); font-size:0.95rem; }
-.secondary { display:inline-flex; align-items:center; padding:.55rem .8rem; border-radius:999px; border:1px solid #f0f0f0; background:var(--color-white); color:#6b6b6b; cursor:pointer; }
 
 /* Ideas grid */
 .ideas-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:.9rem; }
-.idea-card { display:block; text-decoration:none; color:inherit; background:var(--color-white); border-radius:14px; overflow:hidden; border:1px solid #ffe6dc; box-shadow:0 6px 18px rgba(0,0,0,.06); transition:transform .15s ease, box-shadow .15s ease; }
-.idea-card:hover { transform:translateY(-2px); box-shadow:0 12px 26px rgba(0,0,0,.1); }
-.i-img { aspect-ratio:4/3; background-size:cover; background-position:center; position:relative; }
-.i-body { padding:.7rem .8rem 1rem; }
-.i-title { font-weight:800; font-size:0.98rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 
 /* Utility */
 .visually-hidden { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
@@ -584,13 +520,9 @@ export default {
 /* Responsive */
 @media (max-width:768px) {
   .block-head.row { flex-direction:column; gap:.6rem; align-items:flex-start; }
-  .h-img { aspect-ratio:4/3; }
   .skeleton-img { height:120px; }
-  .mini-card { min-width:210px; }
+  .gem-slide { flex:0 0 210px; min-width:210px; }
   .cta { flex-direction:column; align-items:flex-start; text-align:left; }
-  .cta-btn { width:100%; justify-content:center; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .highlight-card.enhanced, .highlight-card.enhanced:hover, .highlight-card.enhanced:focus { transition:none; transform:none; box-shadow:none; }
+  .cta .btn { width:100%; justify-content:center; }
 }
 </style>

@@ -45,27 +45,22 @@
       </div>
 
       <div class="highlights">
-        <router-link
+        <VenueCard
           v-for="card in highlights"
           :key="cardKey(card)"
-          class="highlight-card"
+          :venue="card"
           :to="detailsLink(card)"
-          :aria-label="`Open details for ${card.name}`"
-        >
-          <div
-            class="h-img"
-            :style="{ backgroundImage: `url(${card.image || placeholderImage})` }"
-          >
-            <span class="badge" v-if="cardBudget(card)">{{ cardBudget(card) }}</span>
-          </div>
-          <div class="h-body">
-            <h3 class="h-title" :title="card.name">{{ card.name }}</h3>
-          </div>
-        </router-link>
+          :show-type="false"
+        />
 
-        <p v-if="!highlights.length && !loading" class="empty-msg">
-          No solo picks match your filters yet. Try switching indoor/outdoor or clearing a filter.
-        </p>
+        <EmptyState
+          v-if="!highlights.length && !loading"
+          emoji="🔍"
+          title="No solo picks yet"
+          message="Nothing matches these filters. Try switching indoor and outdoor or clearing a filter."
+          action-label="Start VibeMatch"
+          action-to="/vibematch"
+        />
       </div>
     </section>
 
@@ -84,20 +79,14 @@
       </div>
 
       <div class="card-row" :ref="el => setScroller('solo-gems', el)">
-        <router-link
+        <VenueCard
           v-for="item in hiddenGems"
           :key="cardKey(item)"
           class="mini-card snap"
+          :venue="item"
           :to="detailsLink(item)"
-        >
-          <div
-            class="m-img"
-            :style="{ backgroundImage: `url(${item.image || placeholderImage})` }"
-          >
-            <span class="badge" v-if="cardBudget(item)">{{ cardBudget(item) }}</span>
-          </div>
-          <div class="m-title" :title="item.name">{{ item.name }}</div>
-        </router-link>
+          :show-type="false"
+        />
       </div>
     </section>
 
@@ -108,7 +97,7 @@
           <strong>Want solo-friendly picks for right now?</strong><br />
           Run VibeMatch and we’ll filter by vibe, budget, and indoor/outdoor.
         </div>
-        <router-link class="cta-btn" to="/vibematch">Start VibeMatch →</router-link>
+        <router-link class="btn btn-primary" to="/vibematch">Start VibeMatch →</router-link>
       </div>
     </section>
 
@@ -120,26 +109,22 @@
       </div>
 
       <div class="ideas-grid">
-        <router-link
+        <VenueCard
           v-for="item in moreIdeas"
           :key="cardKey(item)"
-          class="idea-card"
+          :venue="item"
           :to="detailsLink(item)"
-        >
-          <div
-            class="i-img"
-            :style="{ backgroundImage: `url(${item.image || placeholderImage})` }"
-          >
-            <span class="badge" v-if="cardBudget(item)">{{ cardBudget(item) }}</span>
-          </div>
-          <div class="i-body">
-            <div class="i-title" :title="item.name">{{ item.name }}</div>
-          </div>
-        </router-link>
+          :show-type="false"
+        />
 
-        <p v-if="!moreIdeas.length && !loading" class="empty-msg">
-          No extra solo ideas right now — check back soon as we add more spots.
-        </p>
+        <EmptyState
+          v-if="!moreIdeas.length && !loading"
+          emoji="🔍"
+          title="No extra ideas yet"
+          message="Check back soon as we add more solo spots."
+          action-label="Start VibeMatch"
+          action-to="/vibematch"
+        />
       </div>
     </section>
   </div>
@@ -147,9 +132,12 @@
 
 <script>
 import { supabase } from '../../supabase';
+import VenueCard from '../../components/VenueCard.vue';
+import EmptyState from '../../components/EmptyState.vue';
 
 export default {
   name: 'SoloVibesHub',
+  components: { VenueCard, EmptyState },
   data() {
     return {
       // UI state
@@ -171,8 +159,6 @@ export default {
       moreIdeas: [],
       loading: false,
       err: null,
-      placeholderImage:
-        'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg',
 
       // scrolling refs
       scrollers: {}
@@ -373,12 +359,12 @@ export default {
 
     // shared helpers
     getImageUrl(imageField) {
-      if (!imageField) return this.placeholderImage;
+      if (!imageField) return null;
       const s = String(imageField);
       if (s.startsWith('http://') || s.startsWith('https://')) return s;
       const clean = s.replace(/^\/+/, '');
       const { data } = supabase.storage.from('locations_img').getPublicUrl(clean);
-      return data?.publicUrl || this.placeholderImage;
+      return data?.publicUrl || null;
     },
     fixArray(field) {
       if (field == null) return [];
@@ -565,49 +551,6 @@ export default {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1rem;
 }
-.highlight-card {
-  display: block;
-  background: var(--color-white);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 8px 25px rgba(0,0,0,.06);
-  text-decoration: none;
-  color: inherit;
-  transition: transform .2s ease, box-shadow .2s ease;
-  border: 1px solid rgba(255,235,229,1);
-}
-.highlight-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(0,0,0,.1);
-}
-.h-img {
-  aspect-ratio: 16 / 10;
-  background-size: cover;
-  background-position: center;
-  position: relative;
-}
-.h-body { padding: .9rem 1rem 1rem; }
-.h-title {
-  margin: 0;
-  font-weight: 800;
-  font-size: 1.02rem;
-  /* allow wrapping up to 2 lines instead of hard cutoff */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Empty state */
-.empty-msg {
-  grid-column: 1 / -1;
-  background: rgba(255,255,255,.6);
-  padding: 1rem 1.25rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255,235,229,1);
-  color: #6b6b6b;
-  font-size: 0.9rem;
-}
 
 /* Slider */
 .arrows { display:flex; gap:.4rem; }
@@ -638,31 +581,10 @@ export default {
 }
 .snap { scroll-snap-align: start; }
 
+/* Fixed-width slider items so horizontal scroll works with shared cards */
 .mini-card {
+  flex: 0 0 240px;
   min-width: 240px;
-  background:var(--color-white);
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 6px 18px rgba(0,0,0,.06);
-  text-decoration: none;
-  color: inherit;
-  border: 1px solid rgba(255,235,229,1);
-}
-.m-img {
-  aspect-ratio: 16/10;
-  background-size: cover;
-  background-position:center;
-  position: relative;
-}
-.m-title {
-  padding: .7rem .8rem .9rem;
-  font-weight: 700;
-  font-size: 0.98rem;
-  /* multi-line clamp instead of nowrap */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 /* CTA */
@@ -686,71 +608,12 @@ export default {
   font-size: 0.95rem;
   line-height: 1.5;
 }
-.cta-btn {
-  display:inline-flex;
-  align-items:center;
-  gap:.4rem;
-  padding:.65rem 1rem;
-  border-radius: 999px;
-  text-decoration: none;
-  color:var(--color-white);
-  background: linear-gradient(135deg, var(--brand2), var(--brand1));
-  font-weight: 800;
-  box-shadow: 0 10px 25px rgba(242,143,59,.35);
-  font-size: 0.95rem;
-}
 
 /* Ideas grid */
 .ideas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
   gap: .9rem;
-}
-.idea-card {
-  display:block;
-  text-decoration:none;
-  color:inherit;
-  background:var(--color-white);
-  border-radius:14px;
-  overflow:hidden;
-  border:1px solid rgba(255,235,229,1);
-  box-shadow: 0 6px 18px rgba(0,0,0,.06);
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-.idea-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(0,0,0,.1);
-}
-.i-img {
-  aspect-ratio: 4/3;
-  background-size:cover;
-  background-position:center;
-  position:relative;
-}
-.i-body {
-  padding: .7rem .8rem 1rem;
-}
-.i-title {
-  font-weight: 800;
-  font-size: 0.98rem;
-  /* same 2-line clamp pattern */
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Badges */
-.badge {
-  position:absolute;
-  top:.5rem;
-  left:.5rem;
-  font-size:.75rem;
-  background: rgba(0,0,0,.7);
-  color:var(--color-white);
-  padding:.2rem .45rem;
-  border-radius:.4rem;
-  letter-spacing:.3px;
 }
 
 /* Responsive */
@@ -773,6 +636,7 @@ export default {
   }
 
   .mini-card {
+    flex-basis: 210px;
     min-width: 210px;
   }
 
@@ -782,7 +646,7 @@ export default {
     text-align: left;
   }
 
-  .cta-btn {
+  .cta .btn {
     width: 100%;
     justify-content: center;
   }
