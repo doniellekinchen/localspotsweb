@@ -138,6 +138,30 @@
                 </button>
               </div>
             </div>
+
+            <!-- Premium teaser: locked preview of additional matches in this category -->
+            <button
+              v-if="extraCountFor(type) > 0"
+              type="button"
+              class="premium-teaser"
+              @click="openPremiumModal"
+              :aria-label="`See ${extraCountFor(type)} more ${extraCountFor(type) === 1 ? 'match' : 'matches'} with Premium`"
+            >
+              <div class="pt-skeleton" aria-hidden="true">
+                <span class="sk-thumb"></span>
+                <span class="sk-lines">
+                  <span class="sk-line"></span>
+                  <span class="sk-line short"></span>
+                </span>
+              </div>
+              <div class="pt-overlay">
+                <span class="pt-lock">🔒</span>
+                <span class="pt-text">
+                  <strong>{{ extraCountFor(type) }} more {{ extraCountFor(type) === 1 ? 'match' : 'matches' }}</strong>
+                  in this category with Premium
+                </span>
+              </div>
+            </button>
           </section>
         </template>
 
@@ -146,6 +170,32 @@
         </div>
       </div>
     </div>
+
+    <!-- Premium explainer modal -->
+    <teleport to="body">
+      <div v-if="premiumModalOpen" class="premium-backdrop" @click="closePremiumModal">
+        <div class="premium-modal" role="dialog" aria-modal="true" aria-labelledby="premium-title" @click.stop>
+          <button class="pm-close" @click="closePremiumModal" aria-label="Close">×</button>
+          <div class="pm-badge">✨</div>
+          <h3 id="premium-title" class="pm-title">Unlock more with WBITC Premium</h3>
+          <p class="pm-body">
+            Free gives you the top match in each category. Premium unlocks
+            <strong>up to 3 matches per category</strong> — more options for every vibe, budget, and crew.
+          </p>
+          <a
+            v-if="waitlistUrl"
+            :href="waitlistUrl"
+            target="_blank"
+            rel="noopener"
+            class="pm-cta"
+          >Join the waitlist →</a>
+          <button v-else type="button" class="pm-cta" @click="closePremiumModal">
+            Join the waitlist →
+          </button>
+          <p class="pm-note">No payment now — we'll let you know when Premium launches.</p>
+        </div>
+      </div>
+    </teleport>
   </section>
 </template>
 
@@ -157,6 +207,12 @@ import { useSavedMatches } from '../composables/useSavedMatches';
 mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_TOKEN;
 
 const BUCKET = 'locations_img';
+
+// Free tier shows 1 match per category; Premium would show up to PREMIUM_MAX.
+const PREMIUM_MAX = 3;
+// TODO: supply the Premium waitlist URL. Empty string keeps the CTA as a
+// placeholder button (no outbound link) until provided.
+const PREMIUM_WAITLIST_URL = '';
 
 export default {
   name: 'VibeMatchResults',
@@ -183,6 +239,10 @@ export default {
       // for centering map when "Near me" is used
       userLat: null,
       userLon: null,
+
+      // premium teaser
+      premiumModalOpen: false,
+      waitlistUrl: PREMIUM_WAITLIST_URL,
     };
   },
 
@@ -487,6 +547,16 @@ export default {
 
 
   methods: {
+    /* ======= Premium teaser ======= */
+    // How many additional matches Premium would reveal for a category
+    // (Premium cap minus the 1 free result already shown), capped at what exists.
+    extraCountFor(type) {
+      const total = (this.groupedResults[type] || []).length;
+      return Math.max(0, Math.min(PREMIUM_MAX - 1, total - 1));
+    },
+    openPremiumModal() { this.premiumModalOpen = true; },
+    closePremiumModal() { this.premiumModalOpen = false; },
+
     /* ======= Save match ======= */
     async onSave(id) {
       const res = await this.toggleSaved(id);
@@ -878,6 +948,77 @@ export default {
 /* AI tags */
 .ai-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
 .chip { display: inline-flex; align-items: center; gap: .25rem; padding: .25rem .5rem; background: var(--chip-bg); color: var(--accent); border-radius: 999px; font-size: .78rem; font-weight: 500; border: 1px solid var(--border); }
+
+/* ===== Premium teaser card ===== */
+.premium-teaser {
+  position: relative;
+  width: 100%;
+  margin-top: .7rem;
+  border: 1px dashed rgba(200,85,61,.35);
+  border-radius: 12px;
+  background: #fff;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  min-height: 96px;
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.premium-teaser:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(200,85,61,.14); border-color: rgba(200,85,61,.5); }
+/* blurred skeleton behind the lock overlay */
+.pt-skeleton { display: flex; gap: .7rem; padding: .7rem; filter: blur(3px); opacity: .7; }
+.sk-thumb { width: 64px; height: 64px; border-radius: 10px; background: linear-gradient(90deg,#f3e6e0,#f9efe9,#f3e6e0); flex: 0 0 auto; }
+.sk-lines { display: grid; gap: .5rem; align-content: center; flex: 1; }
+.sk-line { height: 12px; border-radius: 999px; background: linear-gradient(90deg,#f3e6e0,#f9efe9,#f3e6e0); }
+.sk-line.short { width: 55%; }
+.pt-overlay {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center; gap: .5rem;
+  background: linear-gradient(180deg, rgba(255,249,246,.55), rgba(255,239,231,.75));
+  color: var(--accent); text-align: center; padding: 0 .8rem;
+}
+.pt-lock { font-size: 1.1rem; }
+.pt-text { font-size: .92rem; line-height: 1.25; }
+.pt-text strong { color: var(--accent); }
+
+/* ===== Premium modal ===== */
+.premium-backdrop {
+  position: fixed; inset: 0; z-index: 100000;
+  background: rgba(0,0,0,.45);
+  display: grid; place-items: center; padding: 1rem;
+}
+.premium-modal {
+  position: relative;
+  width: min(94vw, 420px);
+  background: #fff; border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  padding: 1.75rem 1.5rem 1.4rem;
+  text-align: center;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.pm-close {
+  position: absolute; top: .6rem; right: .6rem;
+  width: 32px; height: 32px; border-radius: 10px;
+  border: none; background: #FFF1EC; color: var(--accent);
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.pm-badge {
+  display: inline-grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 999px;
+  background: var(--apricot); border: 1px solid var(--border);
+  font-size: 1.4rem; margin-bottom: .75rem;
+}
+.pm-title { font-family: 'TAN Headline', serif; color: var(--accent); margin: 0 0 .6rem; font-size: 1.35rem; }
+.pm-body { color: var(--muted); margin: 0 0 1.1rem; line-height: 1.5; }
+.pm-cta {
+  display: inline-block; width: 100%; box-sizing: border-box;
+  padding: .8rem 1rem; border: none; border-radius: 12px;
+  font-weight: 700; color: #fff; cursor: pointer; text-decoration: none;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  box-shadow: 0 8px 22px rgba(242,143,59,.35);
+}
+.pm-note { color: var(--muted-2); font-size: .82rem; margin: .8rem 0 0; }
 
 /* Toast */
 .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(12px); background: #111; color: #fff; padding: .6rem .9rem; font-size: .9rem; border-radius: 10px; opacity: 0; transition: transform .2s ease, opacity .2s ease; z-index: 9999; }
