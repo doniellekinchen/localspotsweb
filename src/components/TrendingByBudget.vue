@@ -23,31 +23,14 @@
       </div>
 
       <div class="card-row" :ref="el => saveScrollerRef(label, el)">
-        <div
+        <VenueCard
           v-for="item in items"
           :key="item.id ?? item.slug ?? item.name"
-          class="card-wrapper snap-card"
-        >
-          <router-link
-            v-if="linkTarget(item)"
-            :to="linkTarget(item)"
-            class="mini-card"
-            :aria-label="`Open ${item.name}`"
-          >
-            <div class="img-wrap">
-              <img
-                :src="resolveImage(item.image)"
-                :alt="item.name || 'Listing image'"
-                loading="lazy"
-                @error="onImgError($event)"
-              />
-              <span class="budget-badge">{{ normalizePrice(item) }}</span>
-            </div>
-            <div class="content">
-              <h4 class="title" :title="item.name">{{ item.name }}</h4>
-            </div>
-          </router-link>
-        </div>
+          class="snap-card"
+          :venue="item"
+          :to="linkTarget(item)"
+          :show-type="false"
+        />
       </div>
     </div>
 
@@ -57,7 +40,7 @@
       <p class="cta-text">
         Take our quick <strong>VibeMatch Quiz</strong> and get personalized picks based on your budget and mood.
       </p>
-      <router-link to="/vibematch" class="cta-btn">
+      <router-link to="/vibematch" class="btn btn-primary">
         🎯 Start VibeMatch
       </router-link>
     </div>
@@ -66,9 +49,11 @@
 
 <script>
 import { supabase } from '../supabase';
+import VenueCard from './VenueCard.vue';
 
 export default {
   name: 'TrendingByBudget',
+  components: { VenueCard },
   props: {
     listings: { type: Array, default: () => [] },
     perGroupLimit: { type: Number, default: 12 },
@@ -270,67 +255,10 @@ export default {
 .card-row::-webkit-scrollbar { height:8px; }
 .card-row::-webkit-scrollbar-thumb { background:#e9d8cf; border-radius:8px; }
 
-.card-wrapper {
-  position: relative;
-  min-width: 260px;
-}
+/* Fixed-width slides for the horizontal scroller (cards are VenueCard) */
 .snap-card {
-  scroll-snap-align:start;
-}
-
-.mini-card {
-  display:block;
-  background:var(--color-white);
-  border-radius:16px;
-  box-shadow:0 6px 20px rgba(0,0,0,.06);
-  overflow:hidden;
-  text-decoration:none;
-  color:inherit;
-  transition: transform .2s ease, box-shadow .2s ease;
-}
-.mini-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0,0,0,.10);
-}
-
-.img-wrap {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  background: #f6f6f6;
-}
-.img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display:block;
-}
-
-.budget-badge {
-  position: absolute;
-  top: .5rem;
-  left: .5rem;
-  font-size: .75rem;
-  background: rgba(0,0,0,.7);
-  color: var(--color-white);
-  padding: .2rem .45rem;
-  border-radius: .4rem;
-}
-
-.content {
-  padding: .8rem .9rem 1rem;
-}
-
-/* ⬇️ Allow titles to wrap to 2 lines instead of being cut off */
-.title {
-  font-weight: 700;
-  font-size: 1.02rem;
-  line-height: 1.3;
-  margin: 0;
-
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  min-width: 260px;
+  scroll-snap-align: start;
 }
 
 /* ✨ CTA Section */
@@ -355,21 +283,6 @@ export default {
   margin: 0 auto 1.5rem;
   line-height: 1.6;
 }
-.cta-btn {
-  display: inline-block;
-  background: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
-  color: white;
-  font-weight: 600;
-  padding: .9rem 2rem;
-  border-radius: 999px;
-  text-decoration: none;
-  transition: all .3s ease;
-}
-.cta-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(200,85,61,0.3);
-}
-
 /* 📱 Mobile tweaks */
 @media (max-width: 768px) {
   .budget-trending-section {
@@ -394,7 +307,7 @@ export default {
     gap: 0.75rem;
   }
 
-  .card-wrapper {
+  .snap-card {
     min-width: 220px;
   }
 }

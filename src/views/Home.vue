@@ -316,8 +316,10 @@ export default {
     },
 
     // HELPERS
+    // Returns a ready image URL, or null when there is no real photo so
+    // VenueCard shows its branded fallback.
     getImageUrl(imageField) {
-      if (!imageField) return this.placeholderImage;
+      if (!imageField) return null;
 
       if (
         typeof imageField === 'string' &&
@@ -330,17 +332,16 @@ export default {
     },
 
     pathToPublicUrl(path) {
-      if (!path) return this.placeholderImage;
+      if (!path) return null;
       const cleanPath = String(path).replace(/^\/+/, '');
       try {
         const { data } = supabase.storage
           .from('locations_img')
           .getPublicUrl(cleanPath);
-        return data?.publicUrl || this.placeholderImage;
+        return data?.publicUrl || null;
       } catch (e) {
-        // storage client might throw if misconfigured; swallow and return placeholder
         console.error('pathToPublicUrl error', e);
-        return this.placeholderImage;
+        return null;
       }
     },
 

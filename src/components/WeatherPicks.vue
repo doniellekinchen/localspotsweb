@@ -49,22 +49,14 @@
 
         <div class="scroll-viewport">
           <div class="scroll-container" ref="scrollBox">
-            <router-link
+            <VenueCard
               v-for="listing in filteredListings"
               :key="listing.id"
-              :to="{ name: 'ListingDetails', params: { id: listing.id } }"
               class="scroll-card"
-            >
-              <div class="img-wrap">
-                <img :src="listing.image || placeholderImage" :alt="listing.name" />
-              </div>
-              <div class="card-info">
-                <h4 class="card-name" :title="listing.name">{{ listing.name }}</h4>
-                <p class="card-meta">
-                  {{ Array.isArray(listing.vibe) ? listing.vibe.join(', ') : listing.vibe }}
-                </p>
-              </div>
-            </router-link>
+              :venue="listing"
+              :to="{ name: 'ListingDetails', params: { id: listing.id } }"
+              :show-type="false"
+            />
           </div>
 
           <div class="edge-mask left"></div>
@@ -79,9 +71,11 @@
 
 <script>
 import { supabase } from '../supabase';
+import VenueCard from './VenueCard.vue';
 
 export default {
   name: 'WeatherPicks',
+  components: { VenueCard },
   data() {
     return {
       weather: null,
@@ -274,16 +268,17 @@ export default {
     },
 
     /* ---------------- Image helpers ---------------- */
+    // Returns a ready URL, or null so VenueCard shows its branded fallback.
     getImageUrl(imageField) {
-      if (!imageField) return this.placeholderImage;
+      if (!imageField) return null;
       if (typeof imageField === 'string' && /^https?:\/\//i.test(imageField)) return imageField;
       return this.pathToPublicUrl(imageField);
     },
     pathToPublicUrl(path) {
-      if (!path) return this.placeholderImage;
+      if (!path) return null;
       const cleanPath = String(path).replace(/^\/+/, '');
       const { data } = supabase.storage.from('locations_img').getPublicUrl(cleanPath);
-      return data?.publicUrl || this.placeholderImage;
+      return data?.publicUrl || null;
     },
 
     /* ---------------- Normalizers ---------------- */
@@ -508,51 +503,10 @@ export default {
 }
 .scroll-container::-webkit-scrollbar { display: none; }
 
-/* Card: peekable width, consistent height */
+/* Peekable fixed-width slide for the scroller (card is VenueCard) */
 .scroll-card {
   flex: 0 0 240px;
   scroll-snap-align: center;
-  background: var(--color-white);
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  box-shadow: 0 8px 16px rgba(0,0,0,0.06);
-  text-decoration: none;
-  color: inherit;
-  overflow: hidden;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-.scroll-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(200,85,61,0.25);
-  box-shadow: 0 12px 22px rgba(0,0,0,0.08);
-}
-
-.img-wrap {
-  width: 100%; height: 140px; overflow: hidden;
-  background: #f6f6f6;
-}
-.scroll-card img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-}
-
-.card-info {
-  padding: 0.75rem 0.8rem 0.9rem;
-}
-.card-name {
-  margin: 0 0 .25rem 0;
-  font-family: 'Inter', system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 1rem;
-  color: var(--text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.card-meta {
-  margin: 0; 
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: .9rem; 
-  font-weight: 400;
-  color: var(--color-muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
 /* Edge masks (soft fade at sides) */
@@ -592,6 +546,5 @@ export default {
   .weather-hero { grid-template-columns: 1fr; row-gap: .25rem; }
   .wx-right { justify-content: space-between; }
   .scroll-card { flex-basis: 220px; }
-  .img-wrap { height: 128px; }
 }
 </style>
