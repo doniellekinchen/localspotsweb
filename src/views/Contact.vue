@@ -3,34 +3,21 @@
   <div class="contact-page">
     <!-- Hero Header -->
     <header class="contact-hero">
-      <h1 class="hero-title">📬 Get in Touch</h1>
-      <p class="hero-sub">
+      <h1 class="page-title">📬 Get in <span class="page-highlight">Touch</span></h1>
+      <p class="page-subtitle">
         Have a suggestion or spotted a cool spot? We’d love to hear from you!
       </p>
     </header>
 
     <!-- Contact Card -->
     <section class="contact-card">
-      <p>
-        Drop us a note anytime at
-        <a href="mailto:info@wbitc.com" class="email-link">info@wbitc.com</a>
+      <p class="email-text">
+        Have a suggestion or spotted a cool spot? Email us — we read every message.
       </p>
 
-      <div class="divider">or</div>
-
-      <!-- (Optional) Contact Form -->
-      <form class="contact-form">
-        <div class="form-group">
-          <input type="text" placeholder="Your Name" required />
-        </div>
-        <div class="form-group">
-          <input type="email" placeholder="Your Email" required />
-        </div>
-        <div class="form-group">
-          <textarea placeholder="Your Message" rows="4" required></textarea>
-        </div>
-        <button type="submit" class="submit-btn">Send Message</button>
-      </form>
+      <a href="mailto:hello@webeinthecity.com" class="submit-btn email-cta">
+        ✉️ hello@webeinthecity.com
+      </a>
     </section>
   </div>
 </template>
@@ -42,16 +29,15 @@ export default {
 </script>
 
 <style scoped>
-/* ==== Page Base ==== */
+/* ===== BASE ===== */
 .contact-page {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --text: #333;
-  --muted: #666;
-  --accent: #C8553D;
-  --accent-2: #F28F3B;
-  --apricot: #FFD5C2;
-  --border: rgba(200,85,61,0.14);
+  
+  
+  
+  
+  
+  
+  
 
   min-height: 100vh;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
@@ -59,28 +45,33 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
 }
 
-/* ==== Hero Section ==== */
+/* ===== HERO ===== */
 .contact-hero {
   text-align: center;
   margin-bottom: 2rem;
+  max-width: 600px;
 }
 .hero-title {
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 2.8rem);
   margin: 0;
   color: var(--accent);
 }
 .hero-sub {
+  font-family: var(--font-body);
+  font-weight: 300;
   font-size: 1.05rem;
   color: var(--muted);
   margin-top: 0.5rem;
 }
 
-/* ==== Contact Card ==== */
+/* ===== CARD ===== */
 .contact-card {
-  background: #fff;
+  font-family: var(--font-body);
+  background: var(--color-white);
   border-radius: 20px;
   border: 1px solid var(--border);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
@@ -89,7 +80,11 @@ export default {
   width: 100%;
   text-align: center;
 }
-
+.email-text {
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
 .email-link {
   color: var(--accent);
   font-weight: 700;
@@ -99,27 +94,34 @@ export default {
   color: var(--accent-2);
 }
 
-/* Divider */
+/* ===== DIVIDER ===== */
 .divider {
   margin: 1.5rem 0;
   text-transform: uppercase;
   font-size: 0.85rem;
   color: var(--muted);
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .divider::before,
 .divider::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 50%;
   width: 40%;
   height: 1px;
   background: var(--border);
 }
-.divider::before { left: 0; }
-.divider::after { right: 0; }
+.divider::before {
+  left: 0;
+}
+.divider::after {
+  right: 0;
+}
 
-/* ==== Contact Form ==== */
+/* ===== FORM ===== */
 .contact-form {
   display: grid;
   gap: 1rem;
@@ -132,29 +134,73 @@ export default {
   border-radius: 12px;
   border: 1px solid var(--border);
   font-size: 0.95rem;
-  font-family: inherit;
-  box-sizing: border-box;
+  font-family: var(--font-body);
+  resize: none;
 }
 .form-group input:focus,
 .form-group textarea:focus {
   outline: none;
   border-color: var(--accent-2);
-  box-shadow: 0 0 0 3px rgba(242,143,59,0.25);
+  box-shadow: 0 0 0 3px rgba(242, 143, 59, 0.25);
 }
 
 .submit-btn {
+  font-family: var(--font-body);
+  font-weight: 600;
   padding: 0.9rem 1.5rem;
   background: var(--accent);
-  color: #fff;
+  color: var(--color-white);
   border: none;
   border-radius: 12px;
-  font-weight: 700;
   cursor: pointer;
   font-size: 1rem;
   transition: background 0.25s ease, transform 0.15s ease;
+  text-align: center;
 }
 .submit-btn:hover {
   background: var(--accent-2);
   transform: translateY(-2px);
+}
+.email-cta {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .contact-page {
+    padding: 2rem 1rem;
+  }
+
+  .contact-card {
+    padding: 1.5rem 1rem;
+  }
+
+  .hero-sub {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .contact-page {
+    padding: 1.75rem 0.85rem;
+  }
+
+  .hero-title {
+    font-size: 2.2rem;
+  }
+
+  .contact-card {
+    padding: 1.25rem;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    font-size: 0.9rem;
+  }
+
+  .submit-btn {
+    width: 100%;
+  }
 }
 </style>

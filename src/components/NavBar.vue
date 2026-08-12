@@ -51,14 +51,24 @@
             <span class="i">🎯</span> VibeMatch
           </router-link>
           <router-link to="/favorites" class="nav-link" @click="closeNav">
-            <span class="i">💖</span> Favorites
+            <span class="i">💖</span> Saved
           </router-link>
           <router-link to="/about" class="nav-link" @click="closeNav">
             <span class="i">👋</span> About
-          </router-link> 
+          </router-link>
           <router-link to="/contact" class="nav-link" @click="closeNav">
             <span class="i">✉️</span> Contact
           </router-link>
+            <router-link to="/privacypolicy" class="nav-link" @click="closeNav">
+            <span class="i"></span> Privacy Policy
+          </router-link>
+
+          <router-link v-if="!user" to="/signin" class="nav-link" @click="closeNav">
+            <span class="i">🔑</span> Sign in
+          </router-link>
+          <button v-else type="button" class="nav-link nav-link-btn" @click="handleSignOut">
+            <span class="i">👤</span> Sign out<template v-if="userName"> ({{ userName }})</template>
+          </button>
         </nav>
 
         <!-- Quick actions / chips -->
@@ -83,10 +93,23 @@
 </template>
 
 <script>
+import { useAuth } from '../composables/useAuth';
+
 export default {
   name: 'FloatingNavbar',
+  setup() {
+    const { user, signOut } = useAuth();
+    return { user, signOut };
+  },
   data() {
     return { showNav: false };
+  },
+  computed: {
+    userName() {
+      const u = this.user;
+      if (!u) return '';
+      return u.user_metadata?.display_name || (u.email ? u.email.split('@')[0] : '');
+    }
   },
   watch: {
     // Close drawer on route change
@@ -107,6 +130,11 @@ export default {
     toggleNav() { this.showNav = !this.showNav; },
     closeNav() { this.showNav = false; },
     onKey(e) { if (e.key === 'Escape') this.closeNav(); },
+    async handleSignOut() {
+      await this.signOut();
+      this.closeNav();
+      if (this.$route.path !== '/') this.$router.push('/');
+    },
     goQuick(filter, value) {
       this.$router.push({ name: 'CategoryDirectory', query: { filter, value } });
       this.closeNav();
@@ -116,26 +144,17 @@ export default {
 </script>
 
 <style scoped>
-/* ===== Tokens (match Home.vue vibe) ===== */
-:root {
-  --bg1: #FFF9F6;
-  --bg2: #FFEFE7;
-  --accent: #C8553D;
-  --accent-2: #F28F3B;
-  --apricot: #FFD5C2;
-  --border: rgba(200,85,61,0.14);
-  --text: #333;
-}
+
+
 
 /* Apply global font inside this component */
 .nav-root,
 .drawer,
 .nav-link,
-.brand,
 .quick-title,
 .chip,
 .cta {
-  font-family: "Special Gothic Expanded One", sans-serif;
+  font-family: var(--font-body);
 }
 
 /* ===== Floating Action Button ===== */
@@ -147,7 +166,7 @@ export default {
   width: 44px; height: 44px;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: #fff;
+  color: var(--color-white);
   border: 1px solid rgba(255,255,255,0.35);
   box-shadow: 0 10px 22px rgba(0,0,0,0.18);
   display: grid; place-items: center;
@@ -163,7 +182,7 @@ export default {
   content: "";
   display: block;
   width: 18px; height: 2px;
-  background: #fff;
+  background: var(--color-white);
   border-radius: 2px;
   transition: transform .25s ease, opacity .25s ease;
   position: relative;
@@ -208,7 +227,10 @@ export default {
 }
 .brand {
   display: inline-flex; align-items: center; gap: .5rem;
-  font-weight: 800; color: var(--accent); text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800; 
+  color: var(--accent); 
+  text-decoration: none;
   font-size: clamp(1.1rem, 2.5vw, 1.6rem);
 }
 .brand-badge {
@@ -218,7 +240,7 @@ export default {
   border: 1px solid var(--border);
 }
 .close-btn {
-  border: none; background: #fff; color: var(--accent);
+  border: none; background: var(--color-white); color: var(--accent);
   width: 34px; height: 34px; border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.08);
   cursor: pointer; font-size: 20px; line-height: 1;
@@ -239,9 +261,18 @@ export default {
   text-decoration: none;
   transition: background .15s ease, transform .1s ease;
   border: 1px solid transparent;
+  font-family: var(--font-body);
   font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 500;
 }
 .nav-link .i { width: 1.25rem; text-align: center; }
+.nav-link-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
 .nav-link:hover {
   background: #FFF5F0;
   border-color: var(--border);
@@ -251,7 +282,7 @@ export default {
   background: var(--apricot);
   color: var(--accent);
   border-color: var(--apricot);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* Quick picks */
@@ -259,7 +290,10 @@ export default {
   padding: 0.5rem 0.75rem 0.25rem;
 }
 .quick-title {
-  margin: 0 0 .5rem 0; font-weight: 800; color: var(--accent);
+  margin: 0 0 .5rem 0; 
+  font-family: var(--font-display);
+  font-weight: 800; 
+  color: var(--accent);
   font-size: clamp(0.9rem, 1.8vw, 1.05rem);
 }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -269,7 +303,8 @@ export default {
   color: var(--accent);
   padding: .35rem .6rem;
   border-radius: 999px;
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-weight: 500;
   font-size: clamp(0.8rem, 1.6vw, 0.95rem);
   cursor: pointer;
 }
@@ -279,15 +314,16 @@ export default {
 .drawer-footer {
   border-top: 1px solid var(--border);
   padding: 0.75rem;
-  background: #fff;
+  background: var(--color-white);
 }
 .cta {
   display: inline-flex; align-items: center; gap: .5rem;
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: #fff; text-decoration: none;
+  color: var(--color-white); text-decoration: none;
   padding: .6rem .85rem; border-radius: 12px;
   box-shadow: 0 10px 20px rgba(200,85,61,0.22);
-  font-weight: 800;
+  font-family: var(--font-body);
+  font-weight: 600;
   font-size: clamp(0.95rem, 2vw, 1.1rem);
 }
 .cta-i { font-size: 1.1rem; }
@@ -297,4 +333,3 @@ export default {
   .fab { top: 1rem; left: 1rem; }
 }
 </style>
-

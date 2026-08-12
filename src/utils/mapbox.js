@@ -1,6 +1,6 @@
 import mbxGeocoding from '@mapbox/mapbox-sdk/services/geocoding';
 
-const mapboxToken = 'REDACTED_MAPBOX_TOKEN';
+const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapboxToken });
 
 export function getCoordinates(query) {
