@@ -15,11 +15,14 @@
         decoding="async"
       />
 
-      <!-- STATE 2: branded fallback (swap this slot for a category card later) -->
-      <div v-else class="venue-card__fallback" aria-hidden="true">
+      <!-- STATE 2: branded category fallback (textless SVG per placeType + HTML label) -->
+      <div
+        v-else
+        class="venue-card__fallback"
+        :style="{ backgroundImage: `url(${fallbackSvg})` }"
+      >
         <slot name="media-fallback">
-          <span class="venue-card__fallback-mark">✨</span>
-          <span class="venue-card__fallback-label">{{ placeTypeLabel || 'WBITC' }}</span>
+          <span class="venue-card__fallback-label">{{ fallbackLabel }}</span>
         </slot>
       </div>
 
@@ -48,6 +51,10 @@
 </template>
 
 <script>
+// placeTypes with a dedicated branded fallback card in /public/fallbacks/.
+// Anything else falls back to generic.svg.
+const KNOWN_FALLBACKS = ['restaurant', 'park', 'spa', 'cafe', 'museum', 'bar', 'art gallery'];
+
 export default {
   name: 'VenueCard',
   props: {
@@ -84,6 +91,22 @@ export default {
         ? raw
         : String(raw).split(/[|,]\s*/).filter(Boolean);
       return arr.join(', ');
+    },
+    // Raw placeType, normalized (trim + lowercase) for lookup.
+    fallbackKey() {
+      return String(this.placeTypeLabel || '').trim().toLowerCase();
+    },
+    // The branded category SVG for this venue's placeType, else the generic card.
+    fallbackSvg() {
+      const slug = KNOWN_FALLBACKS.includes(this.fallbackKey)
+        ? this.fallbackKey.replace(/\s+/g, '-')
+        : 'generic';
+      return `/fallbacks/${slug}.svg`;
+    },
+    // Category name overlaid on the card, sentence case. Brand name when unknown.
+    fallbackLabel() {
+      const s = String(this.placeTypeLabel || '').trim();
+      return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : 'WBITC';
     },
   },
 };
@@ -125,27 +148,25 @@ export default {
   transform: scale(1.03);
 }
 
-/* Branded fallback (state 2) — structured so a category card can replace it */
+/* Branded category fallback (state 2): textless SVG background + HTML label.
+   The category name is overlaid here (real TAN Headline) so the SVGs stay
+   textless — see /public/fallbacks/. */
 .venue-card__fallback {
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  background: var(--gradient-surface);
-  color: var(--color-accent);
-}
-.venue-card__fallback-mark {
-  font-size: 1.6rem;
-  opacity: 0.9;
+  align-items: flex-end;
+  background-color: var(--color-surface-2); /* shows if the SVG fails to load */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 .venue-card__fallback-label {
   font-family: var(--font-display);
-  font-size: var(--text-sm);
-  text-transform: capitalize;
-  opacity: 0.8;
+  font-size: var(--text-md);
+  line-height: 1.1;
+  color: var(--color-accent-dark);
+  padding: var(--space-3);
 }
 
 /* Price badge */
