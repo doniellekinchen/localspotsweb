@@ -39,7 +39,7 @@ body,
   width: 100%;
   min-height: 100%;
   overflow-x: hidden;
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
 }
 
 body {

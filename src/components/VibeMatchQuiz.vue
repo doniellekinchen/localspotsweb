@@ -153,7 +153,9 @@
 
           <div class="actions" v-if="step === vibeStep || step === budgetStep">
             <button class="btn btn-secondary" @click="step = Math.max(0, step - 1)">← Back</button>
-            <button class="btn btn-primary" @click="submitMultiSelect">Next →</button>
+            <button class="btn btn-primary" @click="submitMultiSelect">
+              {{ step === budgetStep ? 'See my matches →' : 'Next →' }}
+            </button>
           </div>
         </div>
       </transition>
@@ -443,7 +445,7 @@ html { -webkit-text-size-adjust: 100%; }
   min-height: 100svh;
   padding: 1rem 0.9rem calc(1.25rem + env(safe-area-inset-bottom));
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--text);
   display: grid;
   grid-template-rows: auto auto;
@@ -455,7 +457,7 @@ html { -webkit-text-size-adjust: 100%; }
   .quiz-section { padding: 2.25rem 1.25rem 3rem; gap: 1rem; }
 }
 
-/* .title { display: flex; align-items: center; gap: .6rem; font-family: 'TAN Headline', serif; font-size: clamp(2rem, 5vw, 3rem); color: var(--accent); margin: 0; font-weight: 700; text-shadow: 0 1px 0 rgba(255,255,255,.6); } */
+/* .title { display: flex; align-items: center; gap: .6rem; font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); color: var(--accent); margin: 0; font-weight: 700; text-shadow: 0 1px 0 rgba(255,255,255,.6); } */
 .icon { font-size: 1.1em; }
 /* .subtitle { margin: .25rem 0 0; color: var(--cyan); font-size: 1.05rem; font-weight: 400; } */
 
@@ -468,7 +470,7 @@ html { -webkit-text-size-adjust: 100%; }
 .quiz-card { align-self: start; max-width: 880px; margin: 0 auto; background: var(--color-white); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.08); padding: 1.25rem; }
 
 .step { display: grid; gap: 1rem; }
-.step-title { font-family: 'TAN Headline', serif; font-size: 1.4rem; color: var(--accent); margin: .25rem 0 .2rem; text-align: center; }
+.step-title { font-family: var(--font-display); font-size: var(--text-lg); color: var(--accent); margin: .25rem 0 .2rem; text-align: center; }
 .step-sub { color: var(--muted); text-align: center; margin: -.5rem auto .25rem; }
 
 /* segmented */

@@ -1,6 +1,6 @@
 <template>
   <section class="budget-trending-section">
-    <h2 class="section-title">🔥 Trending For Your Budget</h2>
+    <h2 class="section-title">🔥 Trending for your budget</h2>
 
     <!-- Budget Rows -->
     <div
@@ -178,12 +178,12 @@ export default {
 
 <style scoped>
 .budget-trending-section {
-  padding: 3rem 1rem;
+  padding: var(--space-8) var(--space-4);
   background: var(--color-surface);
 }
 
 .section-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: 2rem;
   color: var(--color-accent);
   margin-bottom: 2rem;
@@ -206,7 +206,7 @@ export default {
   display:flex;
   align-items:center;
   gap:.5rem;
-  font-family:'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size:1.25rem;
   color:var(--color-accent-2);
 }
@@ -271,7 +271,7 @@ export default {
   box-shadow: 0 8px 20px rgba(0,0,0,0.05);
 }
 .cta-heading {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   color: var(--color-accent);
   font-size: 1.75rem;
   margin-bottom: .75rem;

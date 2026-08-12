@@ -209,7 +209,7 @@ export default { name: 'AboutPage' }
 
 .title {
   margin: 0;
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(2.2rem, 5.5vw, 3.2rem);
   color: var(--accent);
   font-weight: 700;
@@ -224,7 +224,7 @@ export default { name: 'AboutPage' }
 }
 
 .subtitle {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-weight: 300;
 }
 
@@ -235,7 +235,7 @@ export default { name: 'AboutPage' }
   flex-wrap: wrap;
 }
 .btn {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -275,7 +275,7 @@ export default { name: 'AboutPage' }
 }
 
 .h2 {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(1.4rem, 3.6vw, 2rem);
   color: var(--accent);
   margin: 0 0 .6rem 0;
@@ -286,12 +286,12 @@ export default { name: 'AboutPage' }
 /* Story/checklist */
 .story p {
   margin: 0 0 .6rem 0;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
 }
 .checklist { margin: .5rem 0 0; padding-left: 1.1rem; }
 .checklist li {
   margin: .25rem 0;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
 }
 
 /* Features */
@@ -314,12 +314,12 @@ export default { name: 'AboutPage' }
   margin: 0 0 .25rem 0;
   font-size: 1.05rem;
   color: var(--text);
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
 }
 .feature p {
   margin: 0;
   color: var(--muted);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-weight: 400;
 }
 
@@ -364,12 +364,12 @@ export default { name: 'AboutPage' }
 }
 .step h4 {
   margin: 0 0 .25rem 0;
-  font-family: "TAN Headline", sans-serif;
+  font-family: var(--font-display);
 }
 .step p {
   margin: 0;
   color: var(--muted);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-weight: 400;
 }
 
@@ -384,12 +384,12 @@ export default { name: 'AboutPage' }
   cursor: pointer;
   font-weight: 700;
   color: var(--text);
-  font-family: "TAN Headline", sans-serif;
+  font-family: var(--font-display);
 }
 .faq p {
   margin: .5rem 0 0 0;
   color: var(--muted);
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-body);
 }
 .faq a {
   color: var(--accent);
@@ -400,7 +400,7 @@ export default { name: 'AboutPage' }
 .cta-wrap { padding-bottom: 3rem; }
 .cta-card {
   text-align: center;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-weight: 500;
 }
 

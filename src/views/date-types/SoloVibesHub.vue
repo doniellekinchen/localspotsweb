@@ -425,7 +425,7 @@ export default {
   min-height: 100vh;
   padding-bottom: 3rem;
   color: var(--ink);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 /* Hero */
@@ -446,7 +446,7 @@ export default {
   box-shadow: 0 6px 20px rgba(0,0,0,.06);
 }
 .hub-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(2.1rem, 5.5vw, 3.6rem);
   margin: 0 0 .5rem 0;
   font-weight: 700;
@@ -533,7 +533,7 @@ export default {
   gap: 1rem;
 }
 .block-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   color: var(--brand1);
   font-size: clamp(1.35rem, 3vw, 2rem);
   margin: 0 0 .2rem 0;

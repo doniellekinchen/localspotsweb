@@ -154,7 +154,7 @@ export default {
 .quick-title,
 .chip,
 .cta {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 /* ===== Floating Action Button ===== */
@@ -227,7 +227,7 @@ export default {
 }
 .brand {
   display: inline-flex; align-items: center; gap: .5rem;
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-weight: 800; 
   color: var(--accent); 
   text-decoration: none;
@@ -261,7 +261,7 @@ export default {
   text-decoration: none;
   transition: background .15s ease, transform .1s ease;
   border: 1px solid transparent;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: clamp(1rem, 2vw, 1.25rem);
   font-weight: 500;
 }
@@ -291,7 +291,7 @@ export default {
 }
 .quick-title {
   margin: 0 0 .5rem 0; 
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-weight: 800; 
   color: var(--accent);
   font-size: clamp(0.9rem, 1.8vw, 1.05rem);
@@ -303,7 +303,7 @@ export default {
   color: var(--accent);
   padding: .35rem .6rem;
   border-radius: 999px;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-weight: 500;
   font-size: clamp(0.8rem, 1.6vw, 0.95rem);
   cursor: pointer;
@@ -322,7 +322,7 @@ export default {
   color: var(--color-white); text-decoration: none;
   padding: .6rem .85rem; border-radius: 12px;
   box-shadow: 0 10px 20px rgba(200,85,61,0.22);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-weight: 600;
   font-size: clamp(0.95rem, 2vw, 1.1rem);
 }

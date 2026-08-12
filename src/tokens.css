@@ -25,9 +25,10 @@
   --gradient-surface: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-2) 100%);
   --gradient-cta: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
 
-  /* ===== Typography ===== */
-  --font-display: 'TAN Headline', serif;
-  --font-body: 'Inter', system-ui, sans-serif;
+  /* ===== Typography roles ===== */
+  --font-display: 'TAN Headline', serif;              /* headlines */
+  --font-body: 'Inter', system-ui, sans-serif;        /* everything by default */
+  --font-utility: 'Inter', system-ui, sans-serif;     /* meta: price, category labels (uppercase + tracked) */
   --text-xs: 0.78rem;
   --text-sm: 0.9rem;
   --text-base: 1rem;
@@ -44,6 +45,7 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
+  --space-8: 4rem;   /* section vertical rhythm */
 
   /* ===== Radius scale ===== */
   --radius-sm: 8px;

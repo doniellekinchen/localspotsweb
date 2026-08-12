@@ -349,18 +349,18 @@ export default {
   min-height: 100vh;
   padding-bottom: 3rem;
   color: var(--ink);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 .hub-hero { text-align:center; padding:2.5rem 1.5rem 1.25rem; max-width:1000px; margin:0 auto; }
 .pill { display:inline-block; background: rgba(255,255,255,0.7); border-radius:999px; padding:.35rem .7rem; font-weight:600; box-shadow:0 6px 20px rgba(0,0,0,.06); margin-bottom:.75rem; }
-.hub-title { font-family: 'TAN Headline', serif; font-size:clamp(2.1rem,5.5vw,3.6rem); margin:0 0 .5rem 0; font-weight:700; }
+.hub-title { font-family: var(--font-display); font-size:clamp(2.1rem,5.5vw,3.6rem); margin:0 0 .5rem 0; font-weight:700; }
 .grad { color: var(--brand1); }
 .hub-sub { color:#3b7d7d; margin:0 auto 1.25rem; max-width:720px; font-size:0.96rem; }
 
 /* Block head */
 .block { max-width:1100px; margin:1.75rem auto 0; padding:0 1.5rem; }
 .block-head.row { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; }
-.block-title { font-family:'TAN Headline', serif; color:var(--brand1); font-size:clamp(1.35rem,3vw,2rem); margin:0 0 .2rem 0; font-weight:700; }
+.block-title { font-family: var(--font-display); color:var(--brand1); font-size:clamp(1.35rem,3vw,2rem); margin:0 0 .2rem 0; font-weight:700; }
 .block-sub { margin:0; color:var(--color-teal); font-size:0.95rem; }
 
 /* Chips & filters */

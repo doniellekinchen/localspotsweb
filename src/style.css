@@ -7,13 +7,13 @@
 }
 
 @font-face {
-  font-family: 'TAN Headline';
+  font-family: var(--font-display);
   src: url('/fonts/tan_-_headline-webfont.woff2') format('woff2');
   font-display: swap;
 }
 
 :root {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-family: var(--font-body);
   line-height: 1.5;
   font-weight: 400;
   color: #213547;

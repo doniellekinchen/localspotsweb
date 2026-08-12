@@ -152,7 +152,7 @@ export default {
   padding: 1.25rem 1.25rem 1rem;
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2);
   color: var(--color-ink);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   margin-bottom: env(safe-area-inset-bottom);
 }
 .ios-title {

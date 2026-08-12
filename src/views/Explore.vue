@@ -291,7 +291,7 @@ export default {
   font-weight:800;
 }
 .h1 {
-  font-family:'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(2.1rem, 6vw, 3.4rem);
   color: var(--accent);
   margin:.4rem 0 0;
@@ -407,7 +407,7 @@ export default {
 }
 .badge .emoji { font-size:1.05rem; }
 .badge .txt {
-  font-family:'Inter',system-ui,sans-serif;
+  font-family: var(--font-body);
   font-weight:800;
   letter-spacing:.2px;
   white-space: normal;         /* allow wrapping */
@@ -425,7 +425,7 @@ export default {
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 .category-card {
-  font-family:'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-weight:600;
   display:flex;
   flex-direction:column;
@@ -472,7 +472,7 @@ export default {
   margin-bottom:.6rem;
 }
 .section-title {
-  font-family:'TAN Headline', serif;
+  font-family: var(--font-display);
   display:flex;
   align-items:center;
   gap:.55rem;
@@ -545,7 +545,7 @@ export default {
 }
 .cta-text h3 {
   margin:0;
-  font-family:'Inter',system-ui,sans-serif;
+  font-family: var(--font-body);
   font-size:1.05rem;
   font-weight:800;
   color:#3a2a23;

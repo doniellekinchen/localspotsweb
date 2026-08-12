@@ -3,7 +3,7 @@
     <header class="header fade-in">
       <div class="header-left">
         <h1 id="results-title" class="page-title">
-          Your Matches
+          Your matches
         </h1>
       <p class="page-subtitle" v-if="!loading">
   Showing <strong>{{ displayedResultsCount }}</strong>
@@ -810,7 +810,7 @@ export default {
   padding: 1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   color: var(--text);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   overflow: visible;
 }
 @media (min-width: 641px) {
@@ -824,7 +824,7 @@ export default {
 
 /* ===== Header ===== */
 .header { display: flex; align-items: flex-end; justify-content: center; gap: 1rem; margin-bottom: 1.25rem; position: relative; z-index: 1; }
-.title { display: flex; align-items: center; gap: .6rem; font-family: 'TAN Headline', serif; font-size: clamp(2.4rem, 5vw, 3.4rem); color: var(--accent); margin: 0; font-weight: 600; }
+.title { display: flex; align-items: center; gap: .6rem; font-family: var(--font-display); font-size: clamp(2.4rem, 5vw, 3.4rem); color: var(--accent); margin: 0; font-weight: 600; }
 .subtitle { font-size: 1.05rem; color: var(--cyan); margin: .35rem 0 0; }
 
 /* ===== Two-column body ===== */
@@ -856,7 +856,7 @@ export default {
 .share-btn,
 .share-menu-trigger {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  padding: .75rem 1rem; border-radius: 12px; font-family: 'Inter', system-ui, sans-serif;
+  padding: .75rem 1rem; border-radius: 12px; font-family: var(--font-body);
   font-weight: 700; text-decoration: none; cursor: pointer; background: var(--color-white); color: var(--accent);
   border: 1px solid var(--border); box-shadow: 0 8px 18px rgba(0,0,0,.06);
   transition: transform .15s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
@@ -884,10 +884,10 @@ export default {
 
 /* ===== Hidden share card (for html2canvas) ===== */
 .share-card { position: absolute; left: -99999px; top: -99999px; width: 1080px; padding: 40px 44px;
-  box-sizing: border-box; background: var(--bg1); color: var(--text); font-family: 'Inter', system-ui, sans-serif;
+  box-sizing: border-box; background: var(--bg1); color: var(--text); font-family: var(--font-body);
   border-radius: 24px; border: 1px solid var(--border); }
 .sc-header { margin-bottom: 16px; }
-.sc-title { font-family: 'TAN Headline', serif; font-size: 44px; color: var(--accent); line-height: 1.1; }
+.sc-title { font-family: var(--font-display); font-size: 44px; color: var(--accent); line-height: 1.1; }
 .sc-sub { margin-top: 6px; color: var(--cyan); font-weight: 600; }
 .sc-list { list-style: none; padding: 0; margin: 20px 0 24px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
 .sc-name { font-weight: 800; font-size: 20px; color: var(--text); }
@@ -921,7 +921,7 @@ export default {
 }
 .result-section:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,.09); }
 
-.place-type-heading { display: flex; align-items: center; gap: .5rem; font-family: 'TAN Headline', serif; font-size: 1.05rem; color: var(--accent); margin: 0 0 .6rem 0; }
+.place-type-heading { display: flex; align-items: center; gap: .5rem; font-family: var(--font-display); font-size: var(--text-md); color: var(--accent); margin: 0 0 .6rem 0; }
 .count-badge { background: var(--apricot); color: var(--accent); padding: .18rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
 
 /* ===== Cards inside each section =====
@@ -982,7 +982,7 @@ export default {
   box-shadow: 0 20px 50px rgba(0,0,0,.25);
   padding: 1.75rem 1.5rem 1.4rem;
   text-align: center;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 .pm-close {
   position: absolute; top: .6rem; right: .6rem;
@@ -996,7 +996,7 @@ export default {
   background: var(--apricot); border: 1px solid var(--border);
   font-size: 1.4rem; margin-bottom: .75rem;
 }
-.pm-title { font-family: 'TAN Headline', serif; color: var(--accent); margin: 0 0 .6rem; font-size: 1.35rem; }
+.pm-title { font-family: var(--font-display); color: var(--accent); margin: 0 0 .6rem; font-size: 1.35rem; }
 .pm-body { color: var(--muted); margin: 0 0 1.1rem; line-height: 1.5; }
 .pm-cta {
   display: inline-block; width: 100%; box-sizing: border-box;

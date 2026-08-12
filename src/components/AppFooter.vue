@@ -69,7 +69,7 @@ export default {
 .app-footer {
   background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
   color: white;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   margin-top: auto;
 }
 
@@ -102,7 +102,7 @@ export default {
 }
 
 .footer-logo {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: 1.8rem;
   font-weight: 700;
   color: var(--color-apricot);
@@ -132,7 +132,7 @@ export default {
 }
 
 .link-group h4 {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-apricot);
@@ -163,7 +163,7 @@ export default {
 }
 
 .footer-social h4 {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-apricot);

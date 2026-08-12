@@ -390,7 +390,7 @@ export default {
 .weather-section {
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   padding: 2.25rem 1.5rem;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 .weather-wrap {
@@ -422,14 +422,14 @@ export default {
 .wx-meta { display: grid; gap: .15rem; }
 .wx-title {
   margin: 0;
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(1.2rem, 2.2vw, 1.6rem);
   color: var(--accent);
 }
 .wx-condition {
   margin: 0; 
   color: var(--muted); 
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-weight: 500; 
   letter-spacing: .2px;
   font-size: .98rem;
@@ -437,14 +437,14 @@ export default {
 
 .wx-right { display: flex; align-items: center; gap: .6rem; }
 .wx-temp {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: clamp(1.1rem, 2vw, 1.35rem);
   font-weight: 700;
   color: var(--accent);
 }
 .wx-chip {
   display: inline-flex; align-items: center;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-weight: 600;
   padding: .35rem .6rem;
   border-radius: 999px;
@@ -464,7 +464,7 @@ export default {
 }
 .picks-title {
   margin: 0;
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 800;
   color: var(--accent);
@@ -472,7 +472,7 @@ export default {
 .picks-sub {
   margin: 0; 
   color: var(--muted); 
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: .95rem;
   font-weight: 400;
 }

@@ -55,13 +55,13 @@ export default {
   max-width: 600px;
 }
 .hero-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 2.8rem);
   margin: 0;
   color: var(--accent);
 }
 .hero-sub {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-weight: 300;
   font-size: 1.05rem;
   color: var(--muted);
@@ -70,7 +70,7 @@ export default {
 
 /* ===== CARD ===== */
 .contact-card {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   background: var(--color-white);
   border-radius: 20px;
   border: 1px solid var(--border);
@@ -134,7 +134,7 @@ export default {
   border-radius: 12px;
   border: 1px solid var(--border);
   font-size: 0.95rem;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   resize: none;
 }
 .form-group input:focus,
@@ -145,7 +145,7 @@ export default {
 }
 
 .submit-btn {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-weight: 600;
   padding: 0.9rem 1.5rem;
   background: var(--accent);

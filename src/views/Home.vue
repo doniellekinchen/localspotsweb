@@ -44,19 +44,19 @@
     <!-- City Stats -->
     <section class="city-stats-section fade-in">
       <div class="city-stats-container">
-        <h2 class="stats-title">Atlanta by the Numbers</h2>
+        <h2 class="stats-title">Atlanta by the numbers</h2>
         <div class="stats-grid">
           <div class="stat">
             <div class="stat-number">{{ cityStats.totalSpots }}</div>
-            <div class="stat-label">Spots Curated</div>
+            <div class="stat-label">Spots curated</div>
           </div>
           <div class="stat">
             <div class="stat-number">{{ cityStats.newThisWeek }}</div>
-            <div class="stat-label">New This Week</div>
+            <div class="stat-label">New this week</div>
           </div>
           <div class="stat">
             <div class="stat-number">{{ cityStats.trendingNow }}</div>
-            <div class="stat-label">Trending Now</div>
+            <div class="stat-label">Trending now</div>
           </div>
         </div>
         <div class="stats-note">Last updated {{ cityStats.lastUpdated }}</div>
@@ -67,7 +67,7 @@
     <section id="weather" class="weather-section fade-in">
       <div class="weather-container">
         <div class="weather-header">
-          <h2 class="weather-title">Today's Weather Picks</h2>
+          <h2 class="weather-title">Today's weather picks</h2>
           <p class="weather-subtitle">{{ weatherText }}</p>
         </div>
 
@@ -90,7 +90,7 @@
         <div class="section-header">
           <h2 class="section-title">
             <span class="title-icon">✨</span>
-            Quick Browse
+            Quick browse
           </h2>
           <p class="section-subtitle">Jump straight to what you're looking for</p>
         </div>
@@ -99,7 +99,7 @@
           <div class="category-card" @click="goToCategory('dateType', 'Solo')">
             <div class="category-icon">🧘‍♀️</div>
             <div class="category-content">
-              <h3>Solo Vibes</h3>
+              <h3>Solo vibes</h3>
               <p>Perfect for me-time adventures</p>
             </div>
             <div class="category-arrow">→</div>
@@ -108,7 +108,7 @@
           <div class="category-card" @click="goToCategory('dateType', 'Date night')">
             <div class="category-icon">❤️</div>
             <div class="category-content">
-              <h3>Date Night</h3>
+              <h3>Date night</h3>
               <p>Romantic spots for two</p>
             </div>
             <div class="category-arrow">→</div>
@@ -117,7 +117,7 @@
           <div class="category-card" @click="goToCategory('dateType', 'Friends Hangout')">
             <div class="category-icon">💃</div>
             <div class="category-content">
-              <h3>Friends Hangout</h3>
+              <h3>Friends hangout</h3>
               <p>Fun group activities</p>
             </div>
             <div class="category-arrow">→</div>
@@ -126,7 +126,7 @@
           <div class="category-card" @click="goToCategory('dateType', 'Family Fun')">
             <div class="category-icon">👨‍👩‍👧‍👦</div>
             <div class="category-content">
-              <h3>Family Fun</h3>
+              <h3>Family fun</h3>
               <p>Activities for all ages</p>
             </div>
             <div class="category-arrow">→</div>
@@ -135,7 +135,7 @@
 
         <div class="explore-more">
           <router-link to="/explore" class="explore-link">
-            <span>Explore All Categories</span>
+            <span>Explore all categories</span>
             <span class="explore-arrow">→</span>
           </router-link>
         </div>
@@ -412,7 +412,7 @@ export default {
 .homepage {
   padding: 0;
   margin: 0;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   background-color: var(--color-white);
   overflow-x: hidden;
 }
@@ -478,7 +478,7 @@ export default {
   font-size: 1.1rem;
 }
 .hero-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(3rem, 8vw, 5.5rem);
   font-weight: 600;
   line-height: 1.1;
@@ -597,8 +597,8 @@ export default {
 
 /* Weather section */
 .weather-section {
-  background: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-2) 100%);
-  padding: 4rem 0;
+  background: var(--gradient-surface);
+  padding: var(--space-8) 0;
 }
 .weather-container {
   max-width: 1200px;
@@ -610,7 +610,7 @@ export default {
   margin-bottom: 3rem;
 }
 .weather-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(2.5rem, 6vw, 4rem);
   color: var(--color-accent);
   margin: 0 0 1rem 0;
@@ -659,7 +659,7 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 3rem);
   color: var(--color-accent);
   margin: 0 0 0.75rem 0;
@@ -677,8 +677,8 @@ export default {
 
 /* Categories */
 .categories-section {
-  background: white;
-  padding: 4rem 0;
+  background: var(--color-white);
+  padding: var(--space-8) 0;
 }
 .categories-container {
   max-width: 1000px;
@@ -818,7 +818,7 @@ export default {
   text-align: center;
 }
 .stats-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   color: var(--color-accent);
   font-size: clamp(1.6rem, 3vw, 2.2rem);
   margin: 0 0 1rem 0;

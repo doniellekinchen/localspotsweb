@@ -150,7 +150,7 @@ export default {
   place-items: center;
   padding: 2rem 1.25rem;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--text);
 }
 .auth-card {
@@ -166,7 +166,7 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-weight: 800;
   color: var(--accent);
   font-size: 1.3rem;

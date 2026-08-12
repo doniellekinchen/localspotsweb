@@ -117,7 +117,7 @@ export default {
 
   min-height: 100vh;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--text);
 }
 
@@ -129,7 +129,7 @@ export default {
 }
 
 .terms-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(2.5rem, 6vw, 4rem);
   color: var(--accent);
   margin: 0 0 1rem 0;
@@ -165,7 +165,7 @@ export default {
 }
 
 .terms-section h2 {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: 1.5rem;
   color: var(--accent);
   margin: 0 0 1.5rem 0;
@@ -173,7 +173,7 @@ export default {
 }
 
 .terms-section h3 {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 1.1rem;
   color: var(--accent);
   margin: 0 0 0.5rem 0;

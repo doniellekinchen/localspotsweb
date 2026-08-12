@@ -220,12 +220,12 @@ export default {
   padding: 2.5rem 1.5rem 3rem;
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   color: var(--color-ink);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
 }
 
 /* Page title */
 .category-title {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 5vw, 2.8rem);
   color: var(--accent);
   text-align: center;
@@ -258,7 +258,7 @@ export default {
 
 /* Place type headings */
 .place-type-heading {
-  font-family: 'TAN Headline', serif;
+  font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--accent);
