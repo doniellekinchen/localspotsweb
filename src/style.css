@@ -151,7 +151,8 @@ video {
   text-align: center;
 }
 
-.page-highlight { color: var(--color-accent-2); }
+/* accent-2 as text fails AA (2.40); use accent-dark. Tangerine stays for fills/icons. */
+.page-highlight { color: var(--color-accent-dark); }
 /* .page-title .page-highlight {
   color: var(--color-accent-2);    
    

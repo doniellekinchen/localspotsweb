@@ -23,7 +23,9 @@
 
   /* ===== Signature gradients ===== */
   --gradient-surface: linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface-2) 100%);
-  --gradient-cta: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
+  /* Weighted so the centered white label sits on the jasper end (AA), with a
+     tangerine accent only in the corner. */
+  --gradient-cta: linear-gradient(135deg, var(--color-accent-2) 0%, var(--color-accent) 42%);
 
   /* ===== Typography roles ===== */
   --font-display: 'TAN Headline', serif;              /* headlines */

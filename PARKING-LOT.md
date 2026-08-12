@@ -16,3 +16,9 @@ Out-of-scope items noticed during the v1 freeze engagement. **Not built** — lo
 - **Premium waitlist URL not set** — `PREMIUM_WAITLIST_URL` in `VibeMatchResults.vue` is an empty placeholder; the CTA is a no-op button until you supply the link (by design, per Phase 6).
 - **Bundle size warning**: `dist/assets/index-*.js` is ~1.9 MB (542 KB gzip); build warns chunks exceed 500 kB. Driven largely by `mapbox-gl` and `html2canvas` in the main chunk. Fix would be route-level code-splitting / `manualChunks`. Verbatim warning:
   > (!) Some chunks are larger than 500 kB after minification. Consider: Using dynamic import() to code-split the application; Use build.rollupOptions.output.manualChunks to improve chunking; Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+## Design pass (D0–D5)
+
+- **Static-page copy + type-scale sweep deferred** (owner's call, design pass closed). `About.vue`, `Contact.vue`, `PrivacyPolicy.vue`, `TermsOfService.vue` still carry some Title Case headings ("What We Do", etc.) and one-off `font-size` literals not snapped to the type scale. D4 prioritized the demo path + Home + shared components; these low-traffic static pages were scoped out to avoid unverifiable visual shifts. Tokens are in place, so the sweep is mechanical when wanted.
+- **NOTE — resolved in D5:** the `Explore.vue` / `WeatherPicks.vue` `public/…` image-path items above were fixed during D5 (paths now `/…`).
+- **Contrast: remaining large-only combos accepted.** After D5 fixes (tangerine text → accent-dark; CTA gradient weighted to jasper), the remaining sub-4.5 combos (accent on white/apricot/chip-bg at 3.2–4.35, white on jasper 4.35) are used only on large text / UI and were accepted. See DESIGN-TOKENS.md "D5 contrast audit".

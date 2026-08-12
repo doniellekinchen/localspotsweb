@@ -224,4 +224,7 @@ Computed on the canonical palette. Thresholds: **normal text ≥ 4.5**, **large 
 2. **Tangerine as text (2.40).** `--color-accent-2` is used as *text* in `.page-highlight` and `.budget-label`. Recommend switching those text uses to `--color-accent` (4.17, large-only) or `--color-accent-dark` (passes), keeping tangerine for fills/borders/icons only.
 3. **White on accent (4.35) & accent on light chips (3.22–4.35).** These pass for large/UI but sit just under normal-text AA. Fine for buttons and ≥18px labels; if any are rendered small (<16px), bump the text size or use `--color-accent-dark`.
 
-Nothing above was auto-fixed. Tell me which to apply and I'll make the change in a follow-up.
+### Applied (owner decision, design pass close)
+1. **Tangerine text → accent-dark where it fails.** `.page-highlight` (global) and `.budget-label` now use `--color-accent-dark` (passes AA). Tangerine (`--color-accent-2`) is retained for fills, borders, icons, and the CTA gradient only.
+2. **CTA gradient reweighted** (`--gradient-cta`): `accent-2 0% → accent 42%`, so the centered white label sits on the jasper end (4.35, large/UI) instead of tangerine (2.40, fail).
+3. **Remaining large-only combos accepted** (jasper on light chips/badges, white on jasper) — used only on large text / UI ≥3.0. No further color changes.

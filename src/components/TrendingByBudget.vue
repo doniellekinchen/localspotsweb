@@ -208,7 +208,7 @@ export default {
   gap:.5rem;
   font-family: var(--font-display);
   font-size:1.25rem;
-  color:var(--color-accent-2);
+  color:var(--color-accent-dark); /* accent-2 as text fails AA */
 }
 
 .budget-icon {
