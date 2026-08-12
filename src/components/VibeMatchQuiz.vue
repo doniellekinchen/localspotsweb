@@ -438,17 +438,21 @@ export default {
 html { -webkit-text-size-adjust: 100%; }
 
 
+/* Mobile-first base (390px); min-width queries scale up. */
 .quiz-section {
-  min-height: 100vh;
-  padding: 2.25rem 1.25rem 3rem;
+  min-height: 100svh;
+  padding: 1rem 0.9rem calc(1.25rem + env(safe-area-inset-bottom));
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   font-family: 'Inter', system-ui, sans-serif;
   color: var(--text);
   display: grid;
   grid-template-rows: auto auto;
-  gap: 1rem;
+  gap: 0.75rem;
   position: relative;
-  overflow-x: hidden; 
+  overflow-x: hidden;
+}
+@media (min-width: 641px) {
+  .quiz-section { padding: 2.25rem 1.25rem 3rem; gap: 1rem; }
 }
 
 /* .title { display: flex; align-items: center; gap: .6rem; font-family: 'TAN Headline', serif; font-size: clamp(2rem, 5vw, 3rem); color: var(--accent); margin: 0; font-weight: 700; text-shadow: 0 1px 0 rgba(255,255,255,.6); } */
@@ -482,6 +486,10 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .seg-btn{
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--color-accent-dark);
@@ -511,11 +519,15 @@ html { -webkit-text-size-adjust: 100%; }
 
 .subtab{
   appearance:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
   border:1px solid rgba(200,85,61,.18);
   background:var(--color-white);
   color:var(--color-accent);
   font-weight:800;
-  padding:.45rem .75rem;
+  padding:.45rem .85rem;
   border-radius:999px;
   line-height:1;
   cursor:pointer;
@@ -548,7 +560,7 @@ html { -webkit-text-size-adjust: 100%; }
 .sel-chip { background:#FFF1EA; border:1px solid rgba(200,85,61,.18); color:var(--color-accent); padding:.35rem .55rem; border-radius:999px; font-weight:700; cursor:pointer; }
 
 .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap:.6rem; }
-.tile { position:relative; display:flex; flex-direction:column; align-items:center; gap:.4rem; padding: .8rem .6rem; border:1px solid var(--border); border-radius:14px; background:var(--color-white); cursor:pointer; }
+.tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4rem; min-height:64px; padding: .8rem .6rem; border:1px solid var(--border); border-radius:14px; background:var(--color-white); cursor:pointer; }
 .tile.selected { background:var(--color-accent); border-color:var(--color-accent); box-shadow: 0 8px 18px rgba(200,85,61,.25); }
 .tile-ico { opacity:.8; }
 .tile-label { font-weight:800; color:#1F2937; }
@@ -571,7 +583,7 @@ html { -webkit-text-size-adjust: 100%; }
 .vibe-step .options-wrap { grid-template-columns: repeat(2, minmax(0,1fr)); gap:.6rem .8rem; }
 @media (max-width: 360px) { .vibe-step .options-wrap { grid-template-columns:repeat(2,1fr); gap:.5rem .6rem; } }
 
-.chip { display:inline-flex; align-items:center; justify-content:center; padding:.7rem .9rem; border-radius:999px; border:1px solid rgba(200,85,61,.18); background:var(--color-white); color:var(--accent); font-weight:500; transition:.15s; box-shadow: 0 2px 8px rgba(0,0,0,.04); cursor:pointer; }
+.chip { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:.7rem .9rem; border-radius:999px; border:1px solid rgba(200,85,61,.18); background:var(--color-white); color:var(--accent); font-weight:500; transition:.15s; box-shadow: 0 2px 8px rgba(0,0,0,.04); cursor:pointer; }
 .chip:hover { transform: translateY(-1px); background:#FFF5F0; }
 .chip.selected { background: var(--accent); color:var(--color-white); box-shadow: 0 8px 18px rgba(200,85,61,.25); }
 
@@ -581,22 +593,31 @@ html { -webkit-text-size-adjust: 100%; }
 .fade-enter-active, .fade-leave-active { transition: opacity .28s ease, transform .28s ease; }
 .fade-enter-from, .fade-leave-to { opacity:0; transform: translateY(8px); }
 
-/* phone tweaks */
-@media (max-width: 430px) {
-  .quiz-section { min-height: 100svh; padding: .85rem .9rem calc(1rem + env(safe-area-inset-bottom)); gap:.5rem; }
-  .quiz-card {
-  align-self: start;
-  max-width: 880px;
-  width: 100%;            
-  margin: 0 auto;
-  background: var(--color-white);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  box-shadow: 0 12px 30px rgba(0,0,0,.08);
-  padding: 1.25rem;
-}
+/* ===== Mobile: keep the primary action reachable without scrolling =====
+   Fixed (not sticky) because .quiz-section uses overflow-x:hidden, which makes
+   it a scroll container and would break position:sticky. Fixed pins the bar to
+   the viewport bottom and respects the iOS home-bar inset. */
+@media (max-width: 640px) {
+  .quiz-card { padding: 1rem; }
 
-  .segment{ gap: .4rem; padding: .35rem; }
-  .seg-btn{ padding: .5rem .75rem; font-weight: 700; }
+  /* Reserve room so the last content isn't hidden behind the fixed bar */
+  .quiz-section { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  .actions,
+  .footer-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    margin: 0;
+    background: var(--color-white);
+    border-top: 1px solid var(--border);
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.06);
+  }
+  .actions .btn,
+  .footer-bar .btn { flex: 1; }
+  .footer-bar { justify-content: space-between; gap: 0.75rem; }
 }
 </style>

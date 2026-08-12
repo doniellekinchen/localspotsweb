@@ -803,13 +803,18 @@ export default {
 <style scoped>
 
 /* ===== Page wrapper ===== */
+/* Mobile-first base (390px); min-width query scales up. */
 .results {
   position: relative;
-  padding: 2.5rem 2rem;
+  min-height: 100svh;
+  padding: 1.25rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   color: var(--text);
   font-family: 'Inter', system-ui, sans-serif;
   overflow: visible;
+}
+@media (min-width: 641px) {
+  .results { padding: 2.5rem 2rem; }
 }
 .results::before, .results::after { content: ""; position: absolute; pointer-events: none; filter: blur(12px); }
 .results::before { inset: -20% -10% auto auto; width: 340px; height: 340px;
@@ -1024,9 +1029,7 @@ export default {
   .media { height: 120px; }
 }
 @media (max-width: 640px) {
-  .results { padding: 1.75rem 1rem; }
   .title { font-size: 2rem; }
-  .mapbox { height: 320px; }
   .result-grid { grid-template-columns: 1fr; gap: .6rem; }
   .media { height: 160px; }
 }

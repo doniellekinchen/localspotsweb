@@ -639,11 +639,8 @@ beforeUnmount() {
 <style scoped>
 /* ==== Base ==== */
 .listing-details {
-      
-     
-   
-
-  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: env(safe-area-inset-bottom);
   background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 100%);
   color: var(--text);
   font-family: "TAN Headline", sans-serif;
@@ -700,11 +697,15 @@ beforeUnmount() {
 .floating-share,
 .floating-more {
   position: static;           /* in the flex row */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   white-space: nowrap;
   background: var(--color-white);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: .55rem .8rem;
+  padding: .55rem .9rem;
   font-size: .95rem;
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(0,0,0,.25);

@@ -168,8 +168,8 @@ export default {
   position: absolute;
   top: var(--space-2);
   left: var(--space-2);
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
   display: grid;
   place-items: center;
