@@ -62,7 +62,7 @@
         <p v-if="error" class="auth-error">{{ error }}</p>
         <p v-if="notice" class="auth-notice">{{ notice }}</p>
 
-        <button class="auth-submit" type="submit" :disabled="busy">
+        <button class="btn btn-primary auth-submit" type="submit" :disabled="busy">
           {{ busy ? 'Please wait…' : (mode === 'signin' ? 'Sign in' : 'Create account') }}
         </button>
       </form>
@@ -243,20 +243,10 @@ export default {
   color: #587;
   font-size: 0.9rem;
 }
+/* Uses the global .btn .btn-primary system; only layout override here. */
 .auth-submit {
   margin-top: 0.25rem;
-  padding: 0.8rem 1rem;
-  border: none;
-  border-radius: 12px;
-  font-weight: 700;
-  color: var(--color-white);
-  cursor: pointer;
-  background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  box-shadow: 0 8px 22px rgba(242, 143, 59, 0.35);
-}
-.auth-submit:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  width: 100%;
 }
 .auth-foot {
   text-align: center;

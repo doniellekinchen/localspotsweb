@@ -1,6 +1,6 @@
 <template>
   <div v-if="showButton" class="install-affordance">
-    <button class="install-btn" @click="onInstallClick">
+    <button class="btn btn-secondary" @click="onInstallClick">
       <span class="install-ico">📲</span>
       Add to your phone
     </button>
@@ -15,7 +15,7 @@
             <li>Scroll down and tap <strong>Add to Home Screen</strong> <span aria-hidden="true">➕</span>.</li>
             <li>Tap <strong>Add</strong> in the top-right corner.</li>
           </ol>
-          <button class="ios-close" @click="showIosHelp = false">Got it</button>
+          <button class="btn btn-primary ios-close" @click="showIosHelp = false">Got it</button>
         </div>
       </div>
     </teleport>
@@ -112,25 +112,7 @@ export default {
   display: flex;
   justify-content: center;
 }
-.install-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.65rem 1.3rem;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  cursor: pointer;
-  color: var(--color-white);
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(8px);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-.install-btn:hover {
-  transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.25);
-}
+/* Install + iOS-close buttons use the global .btn system. */
 .install-ico {
   font-size: 1.1rem;
 }
@@ -168,12 +150,6 @@ export default {
 }
 .ios-close {
   width: 100%;
-  padding: 0.7rem 1rem;
-  border: none;
-  border-radius: 12px;
-  font-weight: 700;
-  color: var(--color-white);
-  cursor: pointer;
-  background: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
+  margin-top: 0.25rem;
 }
 </style>

@@ -80,7 +80,7 @@ export default {
     return {
       weather: null,
       listings: [],
-      placeholderImage: 'public/placeholder-200x120.png',
+      placeholderImage: '/placeholder-200x120.png',
 
       // NEW: rotation state so we can reshuffle every minute
       rotationTick: 0,

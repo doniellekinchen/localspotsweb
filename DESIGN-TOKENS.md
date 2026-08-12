@@ -194,3 +194,34 @@ Flagging now because it may affect which values you bless as canonical. Not chan
    switch small-text instances to `--color-accent` or `--color-muted`. Approve, or specify.
 
 **Stopping here for your review.** Once you confirm the palette (and answer §9), I'll build D1.
+
+---
+
+## D5 — WCAG AA contrast audit (measured)
+
+Computed on the canonical palette. Thresholds: **normal text ≥ 4.5**, **large text (≥24px, or ≥18.66px bold) & UI ≥ 3.0**. Per the engagement rule, **brand hex values are NOT changed here** — these are flagged for your decision.
+
+| Ratio | Verdict | Combination | Where it's used |
+|------:|---------|-------------|-----------------|
+| 12.11 | PASS | ink `#333` on surface `#FFF9F6` | body text |
+| 12.63 | PASS | ink on white | card body text |
+| 7.04 | PASS | accent-dark `#7A2C21` on apricot | footer note, active sub-tab |
+| 6.27 | PASS | danger `#B3261E` on surface | error text |
+| 5.74 | PASS | muted `#666` on white | card meta |
+| 5.50 | PASS | muted `#666` on surface | secondary text |
+| 4.35 | ⚠️ large-only | **white on accent `#C8553D`** | primary buttons, selected chips/tiles — just under 4.5 for normal text |
+| 4.35 | ⚠️ large-only | accent on white | `.btn-secondary` text, chips |
+| 4.17 | ⚠️ large-only | accent on surface | page headings (usually large → OK) |
+| 3.95 | ⚠️ large-only | accent on chip-bg `#FFF1EC` | AI/chip labels |
+| 3.67 | ⚠️ large-only | teal `#588B8B` on surface | subtitles — **consistent with palette decision #1 (teal = large text only)** |
+| 3.31 | ⚠️ large-only | muted-2 `#8a8a8a` on surface | hint text |
+| 3.22 | ⚠️ large-only | accent on apricot `#FFD5C2` | placeType chip, tags |
+| **2.40** | **FAIL** | **white on accent-2 `#F28F3B`** | the light (tangerine) end of the primary CTA gradient — white text there fails even large-text |
+| **2.40** | **FAIL** | **accent-2 `#F28F3B` as text on white/light** | `.page-highlight` ("Vibe" highlight), `.budget-label` |
+
+### Actionable failures (your call — I did not change colors)
+1. **White on tangerine (2.40).** The primary CTA gradient runs `accent-2 → accent`; white label over the tangerine end fails. Options: (a) shift the gradient darker so text sits over `--color-accent`, (b) start the gradient at `--color-accent-dark`, or (c) keep as-is and accept the light end is decorative. Recommend (a).
+2. **Tangerine as text (2.40).** `--color-accent-2` is used as *text* in `.page-highlight` and `.budget-label`. Recommend switching those text uses to `--color-accent` (4.17, large-only) or `--color-accent-dark` (passes), keeping tangerine for fills/borders/icons only.
+3. **White on accent (4.35) & accent on light chips (3.22–4.35).** These pass for large/UI but sit just under normal-text AA. Fine for buttons and ≥18px labels; if any are rendered small (<16px), bump the text size or use `--color-accent-dark`.
+
+Nothing above was auto-fixed. Tell me which to apply and I'll make the change in a follow-up.

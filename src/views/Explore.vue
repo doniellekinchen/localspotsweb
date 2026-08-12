@@ -159,15 +159,15 @@ export default {
         placeType: ['rooftop', 'museum', 'wine bar']
       },
       heroImageMap: {
-        Romantic: 'public/romantic.jpg',
-        Foodie: 'public/foodie.jpg',
+        Romantic: '/romantic.jpg',
+        Foodie: '/foodie.jpg',
         'Hidden gem': 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1600',
-        'First date': 'public/firstdate.jpg',
-        'Date night': 'public/datenight.jpg',
-        Friends: 'public/friends.jpg',
-        rooftop: 'public/rooftop.jpg',
-        museum: 'public/museum.jpg',
-        'wine bar': 'public/winebar.jpg'
+        'First date': '/firstdate.jpg',
+        'Date night': '/datenight.jpg',
+        Friends: '/friends.jpg',
+        rooftop: '/rooftop.jpg',
+        museum: '/museum.jpg',
+        'wine bar': '/winebar.jpg'
       }
     };
   },

@@ -6,6 +6,30 @@
   box-sizing: border-box;
 }
 
+/* ============================================================
+   Accessibility floor (D5)
+   ============================================================ */
+
+/* Visible keyboard focus on every interactive element. Low-specificity
+   (:where) so components can still opt into the richer .btn ring. */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--color-accent-2);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Respect reduced-motion for fade transitions and hover motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Family name here is a LITERAL descriptor — it must match the name
    --font-display references in tokens.css exactly. Do not tokenize it. */
 @font-face {
