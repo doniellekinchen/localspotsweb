@@ -24,7 +24,17 @@
 
     <div v-else class="results-body">
       <!-- Sticky Map + Save/Share -->
-      <div class="map-col">
+      <div class="map-col" :class="{ 'map-open': mapOpen }">
+        <!-- Mobile-only: map is collapsed by default so matches show first -->
+        <button
+          v-if="anyCoords"
+          type="button"
+          class="btn btn-secondary map-toggle"
+          :aria-expanded="mapOpen ? 'true' : 'false'"
+          aria-controls="map"
+          @click="toggleMap"
+        >📍 {{ mapOpen ? 'Hide map' : 'Show map' }}</button>
+
         <div id="map" class="mapbox fade-in" aria-label="Map showing matched places"></div>
 
         <div v-if="shareEnabled" class="share-row fade-in" role="group" aria-label="Save or share matches">
@@ -226,6 +236,9 @@ export default {
       // for centering map when "Near me" is used
       userLat: null,
       userLon: null,
+
+      // Map is open by default on desktop, collapsed on mobile (shown via toggle).
+      mapOpen: typeof window !== 'undefined' ? window.innerWidth > 980 : true,
 
       // premium teaser
       premiumModalOpen: false,
@@ -458,8 +471,9 @@ export default {
 
       // done
       this.loading = false;
-      // Init the map only after loading=false has rendered the #map container.
-      this.$nextTick(() => this.initMap());
+      // Init the map once the container is rendered — but only if it's visible
+      // (on mobile it starts collapsed and inits lazily on first expand).
+      this.$nextTick(() => { if (this.mapOpen) this.initMap(); });
     } catch (err) {
       console.error('🚨 Data load failed:', err);
       this.loading = false;
@@ -530,6 +544,15 @@ export default {
 
     supportsWebShare() {
       return typeof navigator !== 'undefined' && !!navigator.share;
+    },
+
+    // Whether any displayed result can be plotted (drives the mobile map toggle).
+    anyCoords() {
+      return this.displayedResults.some((item) => {
+        const lat = parseFloat(item.latitude);
+        const lon = parseFloat(item.longitude);
+        return Number.isFinite(lat) && Number.isFinite(lon);
+      });
     },
   },
 
@@ -677,6 +700,16 @@ export default {
     },
 
     // --- Map ---
+    // Collapse/expand the map on mobile; init lazily the first time it opens.
+    toggleMap() {
+      this.mapOpen = !this.mapOpen;
+      if (this.mapOpen) {
+        this.$nextTick(() => {
+          if (!this.map) this.initMap();
+          else this.map.resize();
+        });
+      }
+    },
     // True when at least one displayed result has usable coordinates.
     hasResultCoords() {
       return this.displayedResults.some((item) => {
@@ -769,13 +802,6 @@ export default {
 
 <style scoped>
 
-/* ===== Tokens ===== */
-:root {
-      
-     
-   
-}
-
 /* ===== Page wrapper ===== */
 .results {
   position: relative;
@@ -808,9 +834,17 @@ export default {
   background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0)) padding-box,
               radial-gradient(120% 120% at -10% -10%, rgba(200,85,61,.15), transparent 40%) border-box;
 }
-@media (max-width: 980px) { .mapbox { position: static; height: 360px; } }
-
 .map-col { display: grid; align-content: start; gap: 0.85rem; }
+
+/* Map toggle is desktop-hidden; the map shows in the sticky side column. */
+.map-toggle { display: none; }
+
+/* Mobile: map collapses so matches show first; toggle reveals it (60svh). */
+@media (max-width: 980px) {
+  .map-toggle { display: inline-flex; width: 100%; }
+  .mapbox { position: static; height: 60svh; max-height: 420px; display: none; }
+  .map-col.map-open .mapbox { display: block; }
+}
 
 /* ===== Save/Share row ===== */
 .share-row { display: flex; align-items: center; gap: .6rem; }

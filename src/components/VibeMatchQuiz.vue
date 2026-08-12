@@ -436,11 +436,7 @@ export default {
 <style scoped>
 
 html { -webkit-text-size-adjust: 100%; }
-:root {
-     
-     
-   
-}
+
 
 .quiz-section {
   min-height: 100vh;

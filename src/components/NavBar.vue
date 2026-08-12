@@ -145,15 +145,7 @@ export default {
 
 <style scoped>
 
-:root {
-  
-  
-  
-  
-  
-  
-  
-}
+
 
 /* Apply global font inside this component */
 .nav-root,
