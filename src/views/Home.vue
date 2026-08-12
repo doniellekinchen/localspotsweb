@@ -3,7 +3,21 @@
     <!-- Hero Section with Enhanced VibeMatch Focus -->
     <section id="vibematch" class="hero-section fade-in">
       <div class="hero-media">
-        <img class="hero-poster" :src="heroPoster" alt="" aria-hidden="true" fetchpriority="high" />
+        <!-- Poster shows instantly; compressed web video loads over it.
+             prefers-reduced-motion hides the video and keeps the poster (CSS below). -->
+        <video
+          class="bg-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          :poster="heroPoster"
+          aria-hidden="true"
+        >
+          <source :src="heroWebm" type="video/webm" />
+          <source :src="heroMp4" type="video/mp4" />
+        </video>
         <div class="gradient-overlay"></div>
       </div>
 
@@ -165,9 +179,11 @@ export default {
   components: { WeatherPicks, TrendingByBudget, InstallPrompt },
   data() {
     return {
-      // Static hero poster (replaced the ~247 MB autoplay video carousel).
-      // Swap to a compressed hero image later if desired; see MEDIA-OPTIMIZATION.md.
+      // Hero poster shows instantly; compressed web video loads over it.
+      // Files live at public/ root (kept out of the public/videos LFS rule).
       heroPoster: '/atlskyline.jpg',
+      heroWebm: '/hero-web.webm',
+      heroMp4: '/hero-web.mp4',
       featured: [],
       weatherListings: [],
       trendingListings: [],
@@ -434,7 +450,7 @@ export default {
   height: 100%;
   z-index: 0;
 }
-.hero-poster {
+.bg-video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -903,9 +919,12 @@ export default {
   }
 }
 
-/* Reduced motion */
+/* Reduced motion: no autoplay video — show the poster only. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-poster,
+  .bg-video { display: none; }
+  .hero-media {
+    background: url('/atlskyline.jpg') center / cover no-repeat;
+  }
   .fade-in,
   .primary-cta,
   .category-card {
