@@ -6,9 +6,12 @@
   box-sizing: border-box;
 }
 
+/* Family name here is a LITERAL descriptor — it must match the name
+   --font-display references in tokens.css exactly. Do not tokenize it. */
 @font-face {
-  font-family: var(--font-display);
-  src: url('/fonts/tan_-_headline-webfont.woff2') format('woff2');
+  font-family: 'TAN Headline';
+  src: url('/fonts/tan_-_headline-webfont.woff2') format('woff2'),
+       url('/fonts/tan_-_headline-webfont.woff') format('woff');
   font-display: swap;
 }
 
