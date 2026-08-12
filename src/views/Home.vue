@@ -93,10 +93,19 @@
       </div>
     </section>
 
-    <!-- Trending by Budget Section -->
-    <div v-if="componentsReady">
-      <TrendingByBudget :listings="trendingListings" :perGroupLimit="10" />
-    </div>
+    <!-- Trending by Budget Section — same section framing as Weather -->
+    <section class="weather-section fade-in" v-if="componentsReady">
+      <div class="weather-container">
+        <div class="weather-header">
+          <h2 class="weather-title">Trending for your budget</h2>
+          <p class="weather-subtitle">Something for every mood and every price range.</p>
+        </div>
+
+        <div class="weather-content">
+          <TrendingByBudget :listings="trendingListings" :perGroupLimit="10" />
+        </div>
+      </div>
+    </section>
 
     <!-- Categories Section -->
     <section id="categories" class="categories-section fade-in">
